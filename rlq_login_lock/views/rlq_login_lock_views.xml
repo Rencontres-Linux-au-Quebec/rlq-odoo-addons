@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Services-Conseils Linux Inc. (info@rencontres-linux.quebec) -->
+<!-- Copyright (C) 2026 Rencontres Linux au Quebec contributors -->
+<!-- Licence: GNU Affero General Public License v3 or later (https://www.gnu.org/licenses/agpl-3.0.html) -->
+<odoo>
+    <record id="view_rlq_login_lock_list" model="ir.ui.view">
+        <field name="name">rlq.login.lock.list</field>
+        <field name="model">rlq.login.lock</field>
+        <field name="arch" type="xml">
+            <list string="Login locks" create="0">
+                <field name="login"/>
+                <field name="failures"/>
+                <field name="first_failure"/>
+                <field name="locked_until"/>
+                <button name="action_unlock" type="object" string="Unlock" icon="fa-unlock" invisible="not locked_until"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_rlq_login_lock" model="ir.actions.act_window">
+        <field name="name">Login locks</field>
+        <field name="res_model">rlq.login.lock</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_rlq_login_lock"
+              name="Login locks"
+              parent="base.menu_administration"
+              action="action_rlq_login_lock"
+              groups="base.group_system"
+              sequence="90"/>
+</odoo>
