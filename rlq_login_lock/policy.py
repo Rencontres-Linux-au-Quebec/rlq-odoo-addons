@@ -7,9 +7,9 @@ import datetime
 
 WINDOW = datetime.timedelta(minutes=15)
 
-INTERNAL = {"name": "internal", "threshold": 6, "lock": datetime.timedelta(minutes=30)}
-PORTAL_KNOWN_IP = {"name": "portal-known-ip", "threshold": 12, "lock": datetime.timedelta(minutes=15)}
-PORTAL_UNKNOWN_IP = {"name": "portal-unknown-ip", "threshold": 8, "lock": datetime.timedelta(minutes=15)}
+INTERNAL = {"name": "internal", "threshold": 5, "lock": datetime.timedelta(minutes=30)}
+PORTAL_KNOWN_IP = {"name": "portal-known-ip", "threshold": 8, "lock": datetime.timedelta(minutes=15)}
+PORTAL_UNKNOWN_IP = {"name": "portal-unknown-ip", "threshold": 6, "lock": datetime.timedelta(minutes=15)}
 
 
 def profile(is_internal, known_ip):
