@@ -2,6 +2,15 @@
 
 ## rlq_login_lock
 
+### 18.0.1.4.0 - Known addresses kept six months by default (183 days)
+
+- Reason for the request: the administrator chose six months, the default retention of the nginx logs (LOG_RETENTION_MONTHS=6 in /etc/default/nginx-hardening.conf), instead of 90 days for the known addresses of an account.
+- Changes: policy.py: KNOWN_IP_RETENTION_DAYS = 183, the fallback of known_ip_retention() for an absent or invalid value. Manifest: description FR and EN (183 days), version 18.0.1.4.0. Tests: TestKnownIpRetention updated (default 183).
+- Bugs fixed: none.
+- Safeguards and edge cases: unchanged (system parameter rlq_login_lock.known_ip_retention_days, 1 to 3650 days; an invalid value falls back to the default).
+- Checks performed: tests/test_policy.py (TestPolicy 5 tests, TestKnownIpRetention 2 tests), run outside Odoo.
+- Action required: none, unless you want another value.
+
 ### 18.0.1.3.0 - Known addresses kept 90 days, configurable in the system parameters
 
 - Reason for the request: an IP linked to an account is personal information (Quebec Law 25). A known address is only useful to recognise the usual address of an account, so its retention must be short and set by the administrator. It was fixed at 365 days.

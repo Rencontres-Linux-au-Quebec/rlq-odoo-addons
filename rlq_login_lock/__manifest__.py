@@ -12,7 +12,7 @@ Verrou de connexion par compte
 
 * Compte interne, adresse inconnue pour ce compte : 5 echecs en 15 minutes, blocage 30 minutes, alerte a l'administrateur.
 * Compte interne, adresse connue pour ce compte : 8 echecs, blocage 15 minutes.
-* Portail ou public, adresse connue pour ce compte (connexion reussie dans les 90 derniers jours, parametre systeme rlq_login_lock.known_ip_retention_days) : 8 echecs, blocage 15 minutes.
+* Portail ou public, adresse connue pour ce compte (connexion reussie dans les 183 derniers jours, soit six mois, parametre systeme rlq_login_lock.known_ip_retention_days) : 8 echecs, blocage 15 minutes.
 * Portail ou public, adresse inconnue pour ce compte : 6 echecs, blocage 15 minutes.
 * Adresses de confiance (parametre rlq_login_lock.trusted_ips) : jamais comptees, jamais bloquees par ce module.
 
@@ -24,7 +24,7 @@ Per-account login lock
 
 * Internal account, address unknown for this account: 5 failures in 15 minutes, 30 minute lock, administrator alerted.
 * Internal account, address already known for this account: 8 failures, 15 minute lock.
-* Portal or public account, address already known for this account (successful login in the last 90 days, system parameter rlq_login_lock.known_ip_retention_days): 8 failures, 15 minute lock.
+* Portal or public account, address already known for this account (successful login in the last 183 days, six months, system parameter rlq_login_lock.known_ip_retention_days): 8 failures, 15 minute lock.
 * Portal or public account, unknown address for this account: 6 failures, 15 minute lock.
 * Trusted addresses (parameter rlq_login_lock.trusted_ips): never counted, never locked by this module.
 
@@ -37,7 +37,7 @@ Administrators see and unlock the locks in Settings > Administration > Verrous d
     "website": "https://rencontres-linux.quebec",
     "license": "AGPL-3",
     "category": "Administration",
-    "version": "18.0.1.3.0",
+    "version": "18.0.1.4.0",
     "depends": ["base"],
     "data": [
         "security/ir.model.access.csv",

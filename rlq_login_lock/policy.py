@@ -9,12 +9,12 @@ WINDOW = datetime.timedelta(minutes=15)
 
 # 18.0.1.3.0: how long an address stays "known" for an account after its last successful login (system parameter
 # rlq_login_lock.known_ip_retention_days). Personal data (an IP linked to an account): kept only as long as useful.
-KNOWN_IP_RETENTION_DAYS = 90
+KNOWN_IP_RETENTION_DAYS = 183     # six months, like the default of --log-retention-months of nginx-hardening.sh
 KNOWN_IP_RETENTION_MAX_DAYS = 3650
 
 
 def known_ip_retention(raw):
-    """Retention of the known addresses, in days, from the raw value of the system parameter: 90 when absent or invalid."""
+    """Retention of the known addresses, in days, from the raw value of the system parameter: 183 when absent or invalid."""
     try:
         days = int(str(raw).strip())
     except (TypeError, ValueError):

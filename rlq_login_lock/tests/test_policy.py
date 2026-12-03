@@ -54,13 +54,13 @@ class TestPolicy(unittest.TestCase):
 
 class TestKnownIpRetention(unittest.TestCase):
     def test_default_and_valid_values(self):
-        self.assertEqual(policy.known_ip_retention(""), 90)
-        self.assertEqual(policy.known_ip_retention(None), 90)
+        self.assertEqual(policy.known_ip_retention(""), 183)
+        self.assertEqual(policy.known_ip_retention(None), 183)
         self.assertEqual(policy.known_ip_retention("30"), 30)
         self.assertEqual(policy.known_ip_retention(" 120 "), 120)
 
     def test_invalid_values_fall_back_to_default(self):
-        self.assertEqual(policy.known_ip_retention("abc"), 90)
-        self.assertEqual(policy.known_ip_retention("0"), 90)
-        self.assertEqual(policy.known_ip_retention("-5"), 90)
-        self.assertEqual(policy.known_ip_retention("99999"), 90)
+        self.assertEqual(policy.known_ip_retention("abc"), 183)
+        self.assertEqual(policy.known_ip_retention("0"), 183)
+        self.assertEqual(policy.known_ip_retention("-5"), 183)
+        self.assertEqual(policy.known_ip_retention("99999"), 183)
