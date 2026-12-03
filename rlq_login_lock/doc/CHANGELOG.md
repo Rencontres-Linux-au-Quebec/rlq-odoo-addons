@@ -2,6 +2,15 @@
 
 ## rlq_login_lock
 
+### 18.0.1.3.0 - Known addresses kept 90 days, configurable in the system parameters
+
+- Reason for the request: an IP linked to an account is personal information (Quebec Law 25). A known address is only useful to recognise the usual address of an account, so its retention must be short and set by the administrator. It was fixed at 365 days.
+- Changes: policy.py: known_ip_retention(raw) (default 90 days, invalid or out-of-range values fall back to 90, maximum 3650); models/rlq_login_known_ip.py: _rlq_retention() reads the system parameter rlq_login_lock.known_ip_retention_days (Settings > Technical > System Parameters); the purge uses it. Manifest: description FR and EN, version 18.0.1.3.0. Tests: TestKnownIpRetention (2 tests, run outside Odoo).
+- Bugs fixed: none.
+- Safeguards and edge cases: no parameter means 90 days; a non-numeric or out-of-range value is ignored (90 days). Shorter retention means an address is "unknown" again sooner, so the portal rule (6 failures) applies more often: the lock is still per account. Existing known addresses older than the new value are purged at the next successful login or failure.
+- Checks performed: tests/test_policy.py (TestPolicy 5 tests, TestKnownIpRetention 2 tests), run outside Odoo.
+- Action required: none, unless you want another value: set rlq_login_lock.known_ip_retention_days in the system parameters.
+
 ### 18.0.1.2.0 - Internal accounts also by address: unknown address 5 failures with administrator alert, known address 8
 
 - Reason for the request: the rules for internal accounts did not look at the address; the table agreed on 2026-12-02 distinguishes a known address (8 failures, 15 minutes) from an unknown one (5 failures, 30 minutes, administrator alerted).

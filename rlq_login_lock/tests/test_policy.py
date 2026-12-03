@@ -50,3 +50,17 @@ class TestPolicy(unittest.TestCase):
         self.assertTrue(policy.is_locked(NOW + datetime.timedelta(minutes=1), NOW))
         self.assertFalse(policy.is_locked(NOW - datetime.timedelta(seconds=1), NOW))
         self.assertFalse(policy.is_locked(False, NOW))
+
+
+class TestKnownIpRetention(unittest.TestCase):
+    def test_default_and_valid_values(self):
+        self.assertEqual(policy.known_ip_retention(""), 90)
+        self.assertEqual(policy.known_ip_retention(None), 90)
+        self.assertEqual(policy.known_ip_retention("30"), 30)
+        self.assertEqual(policy.known_ip_retention(" 120 "), 120)
+
+    def test_invalid_values_fall_back_to_default(self):
+        self.assertEqual(policy.known_ip_retention("abc"), 90)
+        self.assertEqual(policy.known_ip_retention("0"), 90)
+        self.assertEqual(policy.known_ip_retention("-5"), 90)
+        self.assertEqual(policy.known_ip_retention("99999"), 90)

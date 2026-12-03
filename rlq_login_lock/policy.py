@@ -7,6 +7,22 @@ import datetime
 
 WINDOW = datetime.timedelta(minutes=15)
 
+# 18.0.1.3.0: how long an address stays "known" for an account after its last successful login (system parameter
+# rlq_login_lock.known_ip_retention_days). Personal data (an IP linked to an account): kept only as long as useful.
+KNOWN_IP_RETENTION_DAYS = 90
+KNOWN_IP_RETENTION_MAX_DAYS = 3650
+
+
+def known_ip_retention(raw):
+    """Retention of the known addresses, in days, from the raw value of the system parameter: 90 when absent or invalid."""
+    try:
+        days = int(str(raw).strip())
+    except (TypeError, ValueError):
+        return KNOWN_IP_RETENTION_DAYS
+    if days < 1 or days > KNOWN_IP_RETENTION_MAX_DAYS:
+        return KNOWN_IP_RETENTION_DAYS
+    return days
+
 # "alert": the administrator is alerted when the lock is set (log at ERROR level and flag on the lock record).
 INTERNAL_UNKNOWN_IP = {"name": "internal-unknown-ip", "threshold": 5, "lock": datetime.timedelta(minutes=30), "alert": True}
 INTERNAL_KNOWN_IP = {"name": "internal-known-ip", "threshold": 8, "lock": datetime.timedelta(minutes=15)}

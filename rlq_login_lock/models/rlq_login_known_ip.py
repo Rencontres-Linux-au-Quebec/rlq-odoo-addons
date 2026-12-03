@@ -6,11 +6,11 @@ import datetime
 
 from odoo import fields, models
 
-KNOWN_IP_RETENTION = datetime.timedelta(days=365)
+from .. import policy
 
 
 class RlqLoginKnownIp(models.Model):
-    """Addresses from which an account has logged in successfully (kept 12 months)."""
+    """Addresses from which an account has logged in successfully (kept rlq_login_lock.known_ip_retention_days days, 90 by default)."""
     _name = "rlq.login.known.ip"
     _description = "Address known for a login"
     _order = "last_success desc"
@@ -21,5 +21,9 @@ class RlqLoginKnownIp(models.Model):
 
     _sql_constraints = [("login_ip_unique", "unique(login, ip)", "One record per login and address.")]
 
+    def _rlq_retention(self):
+        raw = self.env["ir.config_parameter"].sudo().get_param("rlq_login_lock.known_ip_retention_days", "")
+        return datetime.timedelta(days=policy.known_ip_retention(raw))
+
     def _rlq_purge(self, now):
-        self.sudo().search([("last_success", "<", now - KNOWN_IP_RETENTION)]).unlink()
+        self.sudo().search([("last_success", "<", now - self._rlq_retention())]).unlink()
