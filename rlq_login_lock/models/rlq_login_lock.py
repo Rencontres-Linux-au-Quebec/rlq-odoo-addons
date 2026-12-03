@@ -24,6 +24,7 @@ class RlqLoginLock(models.Model):
     failures = fields.Integer(readonly=True, default=0)
     first_failure = fields.Datetime(readonly=True)
     locked_until = fields.Datetime(readonly=True)
+    alerted = fields.Boolean(readonly=True, default=False, help="An internal account was locked: the administrator must look at it.")
 
     _sql_constraints = [("login_unique", "unique(login)", "One lock record per login.")]
 
@@ -53,10 +54,15 @@ class RlqLoginLock(models.Model):
         rule = self._rlq_profile(login, ip)
         lock = self.search([("login", "=", login)], limit=1) or self.create({"login": login})
         failures, first_failure, locked_until = policy.after_failure(lock.failures, lock.first_failure, now, rule)
-        lock.write({"failures": failures, "first_failure": first_failure, "locked_until": locked_until or False})
+        vals = {"failures": failures, "first_failure": first_failure, "locked_until": locked_until or False}
         if locked_until:
             _logger.warning("rlq_login_lock: account %s locked until %s (rule %s, last address %s)",
                             login, locked_until, rule["name"], ip)
+            if rule.get("alert"):
+                _logger.error("rlq_login_lock ALERT: internal account %s locked until %s from an unknown address %s",
+                              login, locked_until, ip)
+                vals["alerted"] = True
+        lock.write(vals)
         self._rlq_purge(now)
 
     def _rlq_success(self, login, ip):
@@ -82,7 +88,7 @@ class RlqLoginLock(models.Model):
         """Administrator action: clears the lock and the counter of the selected accounts."""
         for lock in self:
             _logger.info("rlq_login_lock: account %s unlocked by %s", lock.login, self.env.user.login)
-        self.write({"failures": 0, "first_failure": False, "locked_until": False})
+        self.write({"failures": 0, "first_failure": False, "locked_until": False, "alerted": False})
         return {"type": "ir.actions.client", "tag": "display_notification",
                 "params": {"title": _("Unlocked"), "message": _("The selected accounts can log in again."),
                            "type": "success"}}

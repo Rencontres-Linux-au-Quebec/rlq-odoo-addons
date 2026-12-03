@@ -7,15 +7,17 @@ import datetime
 
 WINDOW = datetime.timedelta(minutes=15)
 
-INTERNAL = {"name": "internal", "threshold": 5, "lock": datetime.timedelta(minutes=30)}
+# "alert": the administrator is alerted when the lock is set (log at ERROR level and flag on the lock record).
+INTERNAL_UNKNOWN_IP = {"name": "internal-unknown-ip", "threshold": 5, "lock": datetime.timedelta(minutes=30), "alert": True}
+INTERNAL_KNOWN_IP = {"name": "internal-known-ip", "threshold": 8, "lock": datetime.timedelta(minutes=15)}
 PORTAL_KNOWN_IP = {"name": "portal-known-ip", "threshold": 8, "lock": datetime.timedelta(minutes=15)}
 PORTAL_UNKNOWN_IP = {"name": "portal-unknown-ip", "threshold": 6, "lock": datetime.timedelta(minutes=15)}
 
 
 def profile(is_internal, known_ip):
-    """Rule applied to an account: internal, or portal/public with a known or unknown address."""
+    """Rule applied to an account: internal or portal/public, with an address already known for the account or not."""
     if is_internal:
-        return INTERNAL
+        return INTERNAL_KNOWN_IP if known_ip else INTERNAL_UNKNOWN_IP
     return PORTAL_KNOWN_IP if known_ip else PORTAL_UNKNOWN_IP
 
 

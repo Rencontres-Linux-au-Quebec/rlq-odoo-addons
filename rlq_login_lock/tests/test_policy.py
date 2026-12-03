@@ -12,12 +12,15 @@ NOW = datetime.datetime(2026, 12, 2, 14, 30, 0)
 
 class TestPolicy(unittest.TestCase):
     def test_profiles(self):
-        self.assertEqual(policy.profile(True, False)["threshold"], 5)
-        self.assertEqual(policy.profile(True, True)["threshold"], 5)
-        self.assertEqual(policy.profile(False, True)["threshold"], 8)
-        self.assertEqual(policy.profile(False, False)["threshold"], 6)
+        self.assertEqual(policy.profile(True, False)["threshold"], 5)      # interne, adresse inconnue
+        self.assertEqual(policy.profile(True, True)["threshold"], 8)       # interne, adresse connue
+        self.assertEqual(policy.profile(False, True)["threshold"], 8)      # portail, adresse connue
+        self.assertEqual(policy.profile(False, False)["threshold"], 6)     # portail, adresse inconnue
         self.assertEqual(policy.profile(True, False)["lock"], datetime.timedelta(minutes=30))
+        self.assertEqual(policy.profile(True, True)["lock"], datetime.timedelta(minutes=15))
         self.assertEqual(policy.profile(False, False)["lock"], datetime.timedelta(minutes=15))
+        self.assertTrue(policy.profile(True, False)["alert"])
+        self.assertFalse(policy.profile(True, True).get("alert", False))
 
     def test_unknown_portal_address_locks_at_sixth_failure(self):
         rule = policy.PORTAL_UNKNOWN_IP
@@ -30,7 +33,7 @@ class TestPolicy(unittest.TestCase):
         self.assertEqual(failures, 0)
 
     def test_internal_account_locks_at_fifth_failure_for_thirty_minutes(self):
-        rule = policy.INTERNAL
+        rule = policy.INTERNAL_UNKNOWN_IP
         failures, first, locked = 0, None, None
         for i in range(5):
             failures, first, locked = policy.after_failure(failures, first, NOW + datetime.timedelta(seconds=i), rule)

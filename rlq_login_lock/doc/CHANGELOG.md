@@ -2,6 +2,15 @@
 
 ## rlq_login_lock
 
+### 18.0.1.2.0 - Internal accounts also by address: unknown address 5 failures with administrator alert, known address 8
+
+- Reason for the request: the rules for internal accounts did not look at the address; the table agreed on 2026-12-02 distinguishes a known address (8 failures, 15 minutes) from an unknown one (5 failures, 30 minutes, administrator alerted).
+- Changes: policy.py: INTERNAL replaced by INTERNAL_UNKNOWN_IP (5, 30 min, "alert") and INTERNAL_KNOWN_IP (8, 15 min); profile() takes the address into account for internal accounts too. models/rlq_login_lock.py: new field alerted, set when an alert rule locks an account (log at ERROR level), cleared by action_unlock. views: alerted column in the list. manifest: description FR and EN, version 18.0.1.2.0.
+- Bugs fixed: the internal accounts were not checked by address (symptom: a locked internal account from a new address was not reported as such); see the request above.
+- Safeguards and edge cases: trusted addresses unchanged (never counted); the alert is a log entry and a flag on the lock record, NOT an e-mail (the module does not depend on mail).
+- Checks performed: tests/test_policy.py (updated for the four rules and the alert flag), run outside Odoo.
+- Action required: decide whether the alert must also be sent by e-mail (this needs the mail module as a dependency); not installed on any instance yet.
+
 ### 18.0.1.1.0 - Lower thresholds: internal 5, portal known address 8, portal unknown address 6
 
 - Reason for the request: 12 failures in 15 minutes is too lenient; a person rarely fails more than 2 or 3 times in a row.

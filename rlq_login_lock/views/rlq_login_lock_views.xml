@@ -12,6 +12,7 @@
                 <field name="failures"/>
                 <field name="first_failure"/>
                 <field name="locked_until"/>
+                <field name="alerted" optional="show"/>
                 <button name="action_unlock" type="object" string="Unlock" icon="fa-unlock" invisible="not locked_until"/>
             </list>
         </field>
