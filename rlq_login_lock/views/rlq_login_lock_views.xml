@@ -9,11 +9,12 @@
         <field name="arch" type="xml">
             <list string="Login locks" create="0">
                 <field name="login"/>
+                <field name="address"/>
                 <field name="failures"/>
                 <field name="first_failure"/>
                 <field name="locked_until"/>
                 <field name="alerted" optional="show"/>
-                <button name="action_unlock" type="object" string="Unlock" icon="fa-unlock" invisible="not locked_until"/>
+                <button name="action_unlock" type="object" string="Unlock" icon="fa-unlock" invisible="not locked_until and not alerted"/>
             </list>
         </field>
     </record>

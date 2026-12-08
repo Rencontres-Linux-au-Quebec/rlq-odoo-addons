@@ -23,11 +23,27 @@ def known_ip_retention(raw):
         return KNOWN_IP_RETENTION_DAYS
     return days
 
+MAX_LOGIN = 254                   # longest login kept in the counters (longest e-mail address)
+UNKNOWN_ADDRESS = "unknown"       # scope shared by all the addresses never seen for an account
+
+# 18.0.1.5.0: from an unknown address, the rule is THE SAME for every login (internal, portal, or no such account): a different
+# threshold or duration would tell which logins are internal accounts. Only the alert, invisible from outside, differs.
 # "alert": the administrator is alerted when the lock is set (log at ERROR level and flag on the lock record).
-INTERNAL_UNKNOWN_IP = {"name": "internal-unknown-ip", "threshold": 5, "lock": datetime.timedelta(minutes=30), "alert": True}
+INTERNAL_UNKNOWN_IP = {"name": "internal-unknown-ip", "threshold": 5, "lock": datetime.timedelta(minutes=15), "alert": True}
 INTERNAL_KNOWN_IP = {"name": "internal-known-ip", "threshold": 8, "lock": datetime.timedelta(minutes=15)}
 PORTAL_KNOWN_IP = {"name": "portal-known-ip", "threshold": 8, "lock": datetime.timedelta(minutes=15)}
-PORTAL_UNKNOWN_IP = {"name": "portal-unknown-ip", "threshold": 6, "lock": datetime.timedelta(minutes=15)}
+PORTAL_UNKNOWN_IP = {"name": "portal-unknown-ip", "threshold": 5, "lock": datetime.timedelta(minutes=15)}
+
+
+def login_key(login):
+    """Login as the counters keep it: no outer spaces, lower case, at most MAX_LOGIN characters."""
+    return str(login or "").strip().lower()[:MAX_LOGIN]
+
+
+def scope(known_ip, ip):
+    """Counter used for an attempt: one per known address, one shared by all the unknown addresses. Failures sent from elsewhere
+    therefore never lock the owner of the account at their usual address."""
+    return ip if known_ip else UNKNOWN_ADDRESS
 
 
 def profile(is_internal, known_ip):

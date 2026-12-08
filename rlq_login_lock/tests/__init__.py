@@ -3,3 +3,4 @@
 # Copyright (C) 2026 Rencontres Linux au Quebec contributors
 # Licence: GNU Affero General Public License v3 or later (https://www.gnu.org/licenses/agpl-3.0.html)
 from . import test_policy
+from . import test_lock

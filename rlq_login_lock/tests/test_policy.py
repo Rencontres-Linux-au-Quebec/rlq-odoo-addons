@@ -15,29 +15,29 @@ class TestPolicy(unittest.TestCase):
         self.assertEqual(policy.profile(True, False)["threshold"], 5)      # interne, adresse inconnue
         self.assertEqual(policy.profile(True, True)["threshold"], 8)       # interne, adresse connue
         self.assertEqual(policy.profile(False, True)["threshold"], 8)      # portail, adresse connue
-        self.assertEqual(policy.profile(False, False)["threshold"], 6)     # portail, adresse inconnue
-        self.assertEqual(policy.profile(True, False)["lock"], datetime.timedelta(minutes=30))
+        self.assertEqual(policy.profile(False, False)["threshold"], 5)     # portail, adresse inconnue
+        self.assertEqual(policy.profile(True, False)["lock"], datetime.timedelta(minutes=15))
         self.assertEqual(policy.profile(True, True)["lock"], datetime.timedelta(minutes=15))
         self.assertEqual(policy.profile(False, False)["lock"], datetime.timedelta(minutes=15))
         self.assertTrue(policy.profile(True, False)["alert"])
         self.assertFalse(policy.profile(True, True).get("alert", False))
 
-    def test_unknown_portal_address_locks_at_sixth_failure(self):
+    def test_unknown_portal_address_locks_at_fifth_failure(self):
         rule = policy.PORTAL_UNKNOWN_IP
         failures, first, locked = 0, None, None
-        for i in range(5):
+        for i in range(4):
             failures, first, locked = policy.after_failure(failures, first, NOW + datetime.timedelta(seconds=i), rule)
             self.assertIsNone(locked)
-        failures, first, locked = policy.after_failure(failures, first, NOW + datetime.timedelta(seconds=5), rule)
-        self.assertEqual(locked, NOW + datetime.timedelta(seconds=5) + datetime.timedelta(minutes=15))
+        failures, first, locked = policy.after_failure(failures, first, NOW + datetime.timedelta(seconds=4), rule)
+        self.assertEqual(locked, NOW + datetime.timedelta(seconds=4) + datetime.timedelta(minutes=15))
         self.assertEqual(failures, 0)
 
-    def test_internal_account_locks_at_fifth_failure_for_thirty_minutes(self):
+    def test_internal_account_locks_at_fifth_failure_for_fifteen_minutes(self):
         rule = policy.INTERNAL_UNKNOWN_IP
         failures, first, locked = 0, None, None
         for i in range(5):
             failures, first, locked = policy.after_failure(failures, first, NOW + datetime.timedelta(seconds=i), rule)
-        self.assertEqual(locked, NOW + datetime.timedelta(seconds=4) + datetime.timedelta(minutes=30))
+        self.assertEqual(locked, NOW + datetime.timedelta(seconds=4) + datetime.timedelta(minutes=15))
 
     def test_window_restarts_after_fifteen_minutes(self):
         rule = policy.PORTAL_UNKNOWN_IP
@@ -45,6 +45,17 @@ class TestPolicy(unittest.TestCase):
         failures, first, _ = policy.after_failure(failures, first, NOW + datetime.timedelta(minutes=16), rule)
         self.assertEqual(failures, 1)
         self.assertEqual(first, NOW + datetime.timedelta(minutes=16))
+
+    def test_unknown_address_same_rule_for_every_login(self):
+        internal, other = policy.profile(True, False), policy.profile(False, False)
+        self.assertEqual((internal["threshold"], internal["lock"]), (other["threshold"], other["lock"]))
+
+    def test_scope_and_login_key(self):
+        self.assertEqual(policy.scope(True, "192.0.2.1"), "192.0.2.1")
+        self.assertEqual(policy.scope(False, "192.0.2.1"), policy.scope(False, "198.51.100.7"))
+        self.assertEqual(policy.login_key(" Ana@Example.org "), "ana@example.org")
+        self.assertEqual(policy.login_key(None), "")
+        self.assertEqual(len(policy.login_key("a" * 5000)), policy.MAX_LOGIN)
 
     def test_lock_expires(self):
         self.assertTrue(policy.is_locked(NOW + datetime.timedelta(minutes=1), NOW))
