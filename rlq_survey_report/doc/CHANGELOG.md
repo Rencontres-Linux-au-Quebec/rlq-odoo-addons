@@ -1,5 +1,33 @@
 # Changelog — rlq_survey_report
 
+## 18.0.1.147.0
+
+**Short title:** stricter access checks: groups given automatically, cancellation link, files of the history, answers page.
+
+**Reason for the request:** security review of 2026-12-08, approved by the administrator.
+
+**Changes:**
+
+- `models/event_groupes_inscrits.py`: `res.groups.rlq_attribution_auto` (box in the form of a group, unchecked by default, checked for the groups the module creates), `_rlq_attribuables()`, `_rlq_verifier_attribuables()`; constraint on `rlq_group_id` of the tickets and of the survey answers; same check before each addition or removal.
+- `models/survey_reponses_courriel.py`, `controllers/reponses.py`: the cancellation link carries a signature (`sig`) sent only by e-mail: `_rlq_signature_annulation()`, `_rlq_inscription_signee()`.
+- `models/report_builder.py`: `motif_courriel()`, `meme_courriel()`, used wherever an address is searched with `=ilike` (also `models/event_inscriptions_alerte.py`).
+- `models/rlq_survey_report_wizard.py`: `_cron_purger_pieces_jointes()` also empties the non-anonymised copies of the access history. `models/volunteer_coordinator.py`: the spreadsheets of the volunteers are no longer copied there.
+- `controllers/answers.py`: only the surveys of an event, or those the user may already read; the printable link for the survey users only.
+- `migrations/18.0.1.147.0/post-migrate.py`, `views/event_groupes_inscrits_views.xml`, `release.py`, `__manifest__.py`, guide, `doc/NOTES_VALIDATION.md`, tests.
+
+**Bugs fixed:** the files with real names stayed in the access history after the 3-day purge (the purge only removed the attachment).
+
+**Safeguards and edge cases:**
+
+- The update allows the groups already linked that give no right; a linked group that gives rights is named in the log and no longer given automatically.
+- The administration groups, even inherited, are refused even when the box is checked.
+- A survey restricted to some users: its answers page follows the rights on the surveys only.
+- The lines of the access history (who, when, which file) are kept.
+
+**Checks performed:** standalone tests; ruff; XML parsed; Odoo 18.0 source read for each method used. No Odoo instance here: the new tests of `tests/test_groupes.py` were not run.
+
+**Action required from the user:** before the update, download the non-anonymised files of the history that you want to keep (removed at the next daily purge). Then `-u rlq_survey_report`, read the warnings of the log, and remove the nginx rule that blocks `/annuler` if you added it. The cancellation links of the e-mails already sent show "Lien expiré". Point "v1.147.0" of `doc/NOTES_VALIDATION.md`.
+
 ## 18.0.1.146.0
 
 **Short title:** the "Mise à jour de vos réponses" email falls back on French.

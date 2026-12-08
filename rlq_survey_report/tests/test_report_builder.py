@@ -1239,6 +1239,21 @@ class TestHtmlChangementsCourriel(unittest.TestCase):
         self.assertEqual(rb.html_changements_courriel(None), "")
 
 
+class TestMemeCourriel(unittest.TestCase):
+    """v1.147.0 - an address typed by a visitor is never a search pattern."""
+
+    def test_motif_litteral(self):
+        self.assertEqual(rb.motif_courriel(" a.b@x.org "), "a.b@x.org")
+        self.assertEqual(rb.motif_courriel("%@x_y.org"), "\\%@x\\_y.org")
+        self.assertEqual(rb.motif_courriel("a\\%"), "a\\\\\\%")
+        self.assertEqual(rb.motif_courriel(None), "")
+
+    def test_meme_courriel(self):
+        self.assertTrue(rb.meme_courriel(" Ana@X.org", "ana@x.org"))
+        for a, b in (("%", "ana@x.org"), ("", ""), (None, None), ("andré@x.org", "andre@x.org"), ("ana@x.org,b@x.org", "ana@x.org")):
+            self.assertFalse(rb.meme_courriel(a, b))
+
+
 class TestLiensCourriel(unittest.TestCase):
     """v1.128.0 - liens « Modifier mes réponses » et « Je ne peux plus venir », pages de confirmation."""
 

@@ -240,6 +240,18 @@ def html_changements_courriel(changements):
     )
 
 
+def motif_courriel(adresse):
+    """v1.147.0: the address as a literal pattern for the operator « =ilike »: %, _ and \\ are ordinary characters of an address."""
+    return re.sub(r"([\\%_])", r"\\\1", str(adresse or "").strip())
+
+
+def meme_courriel(a, b):
+    """v1.147.0: the same address, letter case and outer spaces ignored; two empty addresses are never the same. Needed after a
+    search with « =ilike », which also ignores the accents when the database has unaccent."""
+    a, b = str(a or "").strip().lower(), str(b or "").strip().lower()
+    return bool(a) and a == b
+
+
 # Textes des liens du courriel de réponses et des pages qu'ils ouvrent (v1.128.0) : en français puis en anglais, car la
 # personne qui répond au sondage n'a pas de langue connue dans Odoo.
 TEXTES_LIENS = {

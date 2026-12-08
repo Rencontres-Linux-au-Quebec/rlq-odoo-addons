@@ -6,6 +6,15 @@ repose sur la structure standard du module `survey` d'Odoo 18 CE. Avant
 toute utilisation en production, validez les points suivants sur votre
 **instance de dev/staging**.
 
+## -101. Contrôles d'accès (v1.147.0)
+
+**À confirmer après `-u rlq_survey_report` :**
+1. Journal d'Odoo : « automatic attribution allowed for N groups » ; chaque avertissement « gives rights » nomme un groupe à vérifier (membres et lien).
+2. Une inscription ajoute encore la personne au groupe de son billet. Choisir un groupe d'administration dans un billet est refusé.
+3. Courriel « Vos réponses » reçu après la mise à jour : « Je ne peux plus venir » annule l'inscription. Le même lien sans `?sig=...` affiche « Lien expiré ».
+4. Bureau d'inscription : un bénévole (Événements) ouvre encore les réponses d'un inscrit ; le lien vers la version imprimable n'est affiché qu'aux utilisateurs des sondages.
+5. Le lendemain : dans l'historique d'accès, les rapports non anonymisés de plus de 3 jours n'ont plus de fichier.
+
 ## -100. Langue du courriel « Mise à jour de vos réponses » (v1.146.0)
 
 **À confirmer après `-u rlq_survey_report` :**

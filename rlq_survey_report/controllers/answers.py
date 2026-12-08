@@ -13,7 +13,7 @@ answers.py - « see the answers of this person » link of the registration desk 
 v1.139.0: the page is made here (registration_desk_report.answers_page_html) instead of redirecting to the page « print »
 of Odoo, which did not show WHO answered: the name of the person is now in the title of the browser tab and at the top, with
 the survey, its state, the date of submission (local time) and every question with its answers, page by page. A link opens the
-printable version of Odoo too. Test participations are refused. Every opening is logged.
+printable version of Odoo too, for the survey users only (v1.147.0: its address holds the token of the participant). Test participations are refused. Every opening is logged.
 """
 import logging
 
@@ -37,6 +37,9 @@ class RlqSurveyReportAnswers(http.Controller):
         user_input = request.env["survey.user_input"].sudo().browse(user_input_id).exists()
         if not user_input or user_input.test_entry or not user_input.access_token or not user_input.survey_id.access_token:
             return request.not_found()
+        survey_user = request.env.user.has_group("survey.group_survey_user")
+        if not self._allowed(user_input, survey_user):
+            return request.not_found()
         _logger.info("rlq_survey_report: answers of survey.user_input %s shown to user %s", user_input.id, request.env.uid)
         lang = request.env.lang or rd.DEFAULT_LANG
         name = user_input.partner_id.name or getattr(user_input, "nickname", "") or user_input.email or ""
@@ -46,12 +49,26 @@ class RlqSurveyReportAnswers(http.Controller):
             moment = fields.Datetime.context_timestamp(user_input.with_context(tz=zone), user_input.end_datetime)
             submitted = rd.local_stamp(moment, "%Y-%m-%d %H:%M", lang)
         html = rd.answers_page_html(name, user_input.survey_id.title or "", user_input.state, submitted,
-                                    self._sections(user_input), PRINT_URL % (user_input.survey_id.access_token,
-                                                                             user_input.access_token), lang,
+                                    self._sections(user_input), PRINT_URL % (
+                                        user_input.survey_id.access_token, user_input.access_token) if survey_user else None, lang,
                                     device=" - ".join(v for v in (getattr(user_input, "rlq_os", ""),
                                                                   getattr(user_input, "rlq_browser", "")) if v))
         return request.make_response(html, headers=[("Content-Type", "text/html; charset=utf-8"),
                                                     ("Cache-Control", "no-store"), ("X-Robots-Tag", "noindex")])
+
+    @staticmethod
+    def _allowed(user_input, survey_user):
+        """v1.147.0: the answers to a survey of an event (survey of a ticket or of the event), as on the registration desk; or any
+        survey that the rights of the user on the surveys already let them read. A survey restricted to some users: those rights only."""
+        survey = user_input.survey_id
+        if survey.restrict_user_ids:
+            return survey_user and user_input.with_user(request.env.user).has_access("read")
+        if request.env["event.event.ticket"].sudo().search_count([("rlq_survey_id", "=", survey.id)], limit=1):
+            return True
+        events = request.env["event.event"].sudo().with_context(active_test=False)
+        if "survey_id" in events._fields and events.search_count([("survey_id", "=", survey.id)], limit=1):
+            return True
+        return survey_user and user_input.with_user(request.env.user).has_access("read")
 
     @staticmethod
     def _sections(user_input):

@@ -54,6 +54,18 @@
         </field>
     </record>
 
+    <!-- v1.147.0: box « Attribution automatique permise » of a group (Settings > Users > Groups): administrators only. -->
+    <record id="view_groups_form_rlq_attribution" model="ir.ui.view">
+        <field name="name">res.groups.form.rlq.attribution</field>
+        <field name="model">res.groups</field>
+        <field name="inherit_id" ref="base.view_groups_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='share']" position="after">
+                <field name="rlq_attribution_auto"/>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Colonne « Groupe Odoo » dans les réponses suggérées d'une question de sondage (liste intégrée au formulaire de la question,
          survey.survey_question_form, nom de vue standard d'Odoo 17/18). SI CE xpath ne trouve pas la liste : le champ
          rlq_group_id existe quand même sur survey.question.answer (voir NOTES_VALIDATION.md, section -67). -->
