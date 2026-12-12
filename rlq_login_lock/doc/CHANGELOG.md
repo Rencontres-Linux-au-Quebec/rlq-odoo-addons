@@ -2,6 +2,15 @@
 
 ## rlq_login_lock
 
+### 18.0.1.5.0 - Lock by scope (usual address or the others), same rule for every login, API included
+
+- Reason for the request: security review of 2026-12-08, approved by the administrator.
+- Changes: models/res_users.py: new override of check() (password of the API calls), shared code in _rlq_guarded(); _rlq_record() tries again when simultaneous attempts write the same line. models/rlq_login_lock.py: new field address (a known address of the account, or "unknown" for all the others together), unique per login and address; _rlq_known(), _rlq_lock_of(); last_success written at most once a day; purge of the expired locks. policy.py: scope(), login_key(), MAX_LOGIN; unknown address: 5 failures and 15 minutes for every login (before: internal 5 and 30 minutes, others 6 and 15 minutes). views: column address. Manifest: description FR and EN. New tests/test_lock.py.
+- Bugs fixed: the owner of an account was locked at the usual address by failures sent from elsewhere; the API calls were not counted; the threshold differed between internal and other logins; expired locks were never purged.
+- Safeguards and edge cases: the administrator alert stays for the internal accounts only, and a lock with an alert is kept until it is unlocked by an administrator; an API client whose address is known is not affected by failures from elsewhere; a call outside a web request is not counted; a login longer than 254 characters is cut in the counters.
+- Checks performed: tests/test_policy.py run outside Odoo (9 tests); Python files compiled; XML parsed; Odoo 18.0 source read (res.users check, _login, ormcache). No Odoo instance here: tests/test_lock.py was not run.
+- Action required: -u rlq_login_lock if the module is installed, then restart Odoo. Test on DEV first: web login, then one program that uses the API. Each API call now makes a few more short queries.
+
 ### 18.0.1.4.0 - Known addresses kept six months by default (183 days)
 
 - Reason for the request: the administrator chose six months, the default retention of the nginx logs (LOG_RETENTION_MONTHS=6 in /etc/default/nginx-hardening.conf), instead of 90 days for the known addresses of an account.

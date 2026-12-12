@@ -10,7 +10,7 @@ from .. import policy
 
 
 class RlqLoginKnownIp(models.Model):
-    """Addresses from which an account has logged in successfully (kept rlq_login_lock.known_ip_retention_days days, 90 by default)."""
+    """Addresses from which an account has logged in successfully (kept rlq_login_lock.known_ip_retention_days days, 183 by default)."""
     _name = "rlq.login.known.ip"
     _description = "Address known for a login"
     _order = "last_success desc"
