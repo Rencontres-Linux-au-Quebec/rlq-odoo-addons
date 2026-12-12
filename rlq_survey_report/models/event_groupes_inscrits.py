@@ -186,8 +186,13 @@ class EventEventTicketGroupes(models.Model):
     rlq_group_id = fields.Many2one(
         "res.groups", string="Groupe des inscrits", copy=False, ondelete="set null",
         help="Groupe Odoo auquel sont ajoutées les personnes inscrites avec CE type de billet. Rempli automatiquement quand "
-             "l'événement a un préfixe de groupes ; vous pouvez choisir un autre groupe existant.",
+             "l'événement a un préfixe de groupes ; vous pouvez choisir un autre groupe existant, si un administrateur l'a permis "
+             "(case « Attribution automatique permise » du groupe).",
     )
+
+    @api.constrains("rlq_group_id")
+    def _check_rlq_group_id(self):
+        self.sudo().rlq_group_id._rlq_verifier_attribuables()
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -207,7 +212,10 @@ class EventEventTicketGroupes(models.Model):
                 continue
             groupe = groupes.search([("name", "=", nom)], limit=1)
             if not groupe:
-                groupe = groupes.create({"name": nom, "comment": "Inscrits (%s) — créé par rlq_survey_report" % billet.event_id.name})
+                groupe = groupes.create({"name": nom, "comment": "Inscrits (%s) - créé par rlq_survey_report" % billet.event_id.name,
+                                         "rlq_attribution_auto": True})
+            if not groupe._rlq_attribuables():                # v1.147.0: a group of that name exists, but no administrator allowed it
+                continue
             billet.rlq_group_id = groupe
 
 
@@ -270,6 +278,7 @@ class EventRegistrationGroupes(models.Model):
                 c, v = inscription._rlq_groupes_de_inscription()
                 concernes |= c
                 voulus |= v
+            concernes, voulus = concernes._rlq_attribuables(), voulus._rlq_attribuables()      # v1.147.0: checked again before any change
             utilisateurs = contact.user_ids.filtered("active")
             if not utilisateurs:
                 sans_compte += len(self.sudo().filtered(lambda r, c=contact: r.partner_id == c))
@@ -290,8 +299,12 @@ class SurveyQuestionAnswerGroupes(models.Model):
         "res.groups", string="Groupe Odoo", copy=False, ondelete="set null",
         help="Si la personne choisit cette réponse (ex. « Serez-vous présent à l'ÉTS ? » = Oui), elle est ajoutée à ce groupe "
              "(ex. RLQ-JPOL26-Présentiel) en terminant le sondage. Tapez un nom puis « Créer » pour créer le groupe (« RLQ- » est ajouté au début s'il manque). Laissez vide "
-             "pour ne rien faire.",
+             "pour ne rien faire. Un groupe existant doit avoir la case « Attribution automatique permise ».",
     )
+
+    @api.constrains("rlq_group_id")
+    def _check_rlq_group_id(self):
+        self.sudo().rlq_group_id._rlq_verifier_attribuables()
 
 
 class SurveyUserInputGroupes(models.Model):
@@ -336,6 +349,7 @@ class SurveyUserInputGroupes(models.Model):
             inscriptions._rlq_synchroniser_groupe()
             return
         toutes, derniere = self._rlq_groupes_reponses(contact, self.survey_id)
+        toutes, derniere = toutes._rlq_attribuables(), derniere._rlq_attribuables()            # v1.147.0: checked again before any change
         champ = _champ_groupes_utilisateur(self.env)
         utilisateurs = contact.user_ids.filtered("active")
         for groupe in derniere:
@@ -470,9 +484,36 @@ class ResGroupsCreationRapide(models.Model):
     Depuis la v1.104.0, le nom des groupes créés ainsi commence toujours par « RLQ- » (ajouté s'il manque, jamais doublé)."""
     _inherit = "res.groups"
 
+    rlq_attribution_auto = fields.Boolean(
+        string="Attribution automatique permise", default=False, copy=False,
+        help="Cochée : ce groupe peut être lié à un billet ou à une réponse de sondage, et les personnes inscrites y sont ajoutées "
+             "automatiquement. Ne la cochez jamais pour un groupe qui donne des droits : toute personne qui gère les événements ou "
+             "les sondages pourrait alors l'obtenir. Les groupes d'administration sont toujours refusés.",
+    )
+
+    def _rlq_attribuables(self):
+        """v1.147.0: the groups of self that the module may give or take away by itself: allowed by an administrator (only the people
+        who manage the access rights can write on res.groups), and never an administration group, even inherited."""
+        interdits = self.env["res.groups"].sudo()
+        for xmlid in ("base.group_system", "base.group_erp_manager"):
+            interdits |= self.env.ref(xmlid).sudo()
+        permis = self.sudo().filtered(lambda g: g.rlq_attribution_auto and not ((g | g.trans_implied_ids) & interdits))
+        refuses = self.sudo() - permis
+        if refuses:
+            _logger.info("rlq_survey_report: groups %s not given nor removed automatically (not allowed, see the box "
+                            "rlq_attribution_auto of the group)", refuses.ids)
+        return permis
+
+    def _rlq_verifier_attribuables(self):
+        refuses = self.sudo() - self._rlq_attribuables()
+        if refuses:
+            raise ValidationError(_("Ce groupe ne peut pas être attribué automatiquement : %s. Un administrateur doit d'abord cocher "
+                                    "« Attribution automatique permise » dans la fiche du groupe (jamais pour un groupe "
+                                    "d'administration).", ", ".join(refuses.mapped("display_name"))))
+
     @api.model
     def name_create(self, name):
-        groupe = self.create({"name": nom_groupe_rlq(name) or name})
+        groupe = self.create({"name": nom_groupe_rlq(name) or name, "rlq_attribution_auto": True})
         return groupe.id, groupe.display_name
 
 

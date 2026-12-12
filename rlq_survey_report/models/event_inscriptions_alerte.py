@@ -242,7 +242,7 @@ class EventEventAlerte(models.Model):
                 if ins.partner_id:
                     trouve = participations.search(domaine + [("partner_id", "=", ins.partner_id.id)], order="state desc, create_date desc", limit=1)
                 if not trouve and ins.email:
-                    trouve = participations.search(domaine + [("email", "=ilike", ins.email)], order="state desc, create_date desc", limit=1)
+                    trouve = participations.search(domaine + [("email", "=ilike", rb.motif_courriel(ins.email))], order="state desc, create_date desc", limit=1)
                 if trouve:
                     sondage = {"quand": local(trouve.end_datetime if trouve.state == "done" and "end_datetime" in trouve._fields and trouve.end_datetime else trouve.create_date),
                                "nom": trouve.partner_id.name or ins.name or "", "titre": attendu.title, "etat": trouve.state}
@@ -265,7 +265,7 @@ class EventEventAlerte(models.Model):
         if participation.partner_id:
             inscription = inscription.search(domaine + [("partner_id", "=", participation.partner_id.id)], limit=1, order="id desc")
         if not inscription and participation.email:
-            inscription = inscription.search(domaine + [("email", "=ilike", participation.email)], limit=1, order="id desc")
+            inscription = inscription.search(domaine + [("email", "=ilike", rb.motif_courriel(participation.email))], limit=1, order="id desc")
         billet = inscription.event_ticket_id.name if inscription and "event_ticket_id" in inscription._fields and inscription.event_ticket_id else ""
         personne = (inscription.name if inscription else "") or participation.partner_id.name or ""
         complets = self.env["survey.user_input"].sudo().search_count([

@@ -1169,6 +1169,14 @@ class RlqSurveyReportWizard(models.TransientModel):
                 {"n": len(pieces_jointes), "j": jours},
             )
             pieces_jointes.unlink()
+        # v1.147.0: the copy kept in the access history (fichier_telecharger) was never removed: it outlived the attachment, with the
+        # real names. The history line itself (who, when, which file) stays.
+        copies = self.env["rlq.survey.report.acces"].sudo().search([
+            ("anonymise", "=", False), ("date_acces", "<", limite), ("fichier_telecharger", "!=", False),
+        ])
+        if copies:
+            copies.write({"fichier_telecharger": False})
+            _logger.info("rlq_survey_report: %d non-anonymised copies removed from the access history (older than %s days)", len(copies), jours)
 
     def _lien_test_sondage(self, survey):
         """Lien pour ouvrir le sondage en mode test. CONFIRMÉ FONCTIONNEL

@@ -16,7 +16,9 @@ Two links at the bottom of the e-mail that sends their answers to a person (and 
   /rlq_survey_report/reponses/<answer token>/annuler   « Je ne peux plus venir »: the registration that goes with this
       participation (same e-mail address, survey of the ticket) is cancelled, and a note is written in its history.
 
-The token is the secret token of the participation, the one Odoo already puts in the link of the survey. Opening a link
+The token is the secret token of the participation, the one Odoo already puts in the link of the survey. The cancellation also
+needs « sig » (v1.147.0), a signature that is only in the e-mail: anybody can start a survey with the address of somebody else,
+only the owner of the mailbox receives the signature. Opening a link
 (GET) only shows a confirmation page: nothing changes until the person clicks the button (POST, CSRF-protected), so a mail
 scanner that opens every link of an e-mail cannot reopen a survey or cancel a registration. Pages in French and English, no
 dependency on the Website application.
@@ -73,19 +75,19 @@ class RlqSurveyReponsesLiens(http.Controller):
     # ---------------------------------------------------------------- je ne peux plus venir
 
     @http.route(BASE + "/annuler", type="http", auth="public", methods=["GET"], sitemap=False)
-    def annuler_confirmer(self, token, **kwargs):
+    def annuler_confirmer(self, token, sig="", **kwargs):
         participation = self._participation(token)
-        inscription = participation._rlq_inscription_annulable() if participation else None
+        inscription = participation._rlq_inscription_signee(sig) if participation else None
         if not inscription:
             return self._introuvable()
         textes = rb.TEXTES_LIENS
         return self._page(textes["annuler_titre"], textes["annuler_texte"] % {"evenement": inscription.event_id.name or ""},
-                          textes["annuler_bouton"], "/rlq_survey_report/reponses/%s/annuler" % token)
+                          textes["annuler_bouton"], "/rlq_survey_report/reponses/%s/annuler?sig=%s" % (token, sig))
 
     @http.route(BASE + "/annuler", type="http", auth="public", methods=["POST"], sitemap=False)
-    def annuler(self, token, **kwargs):
+    def annuler(self, token, sig="", **kwargs):
         participation = self._participation(token)
-        inscription = participation._rlq_inscription_annulable() if participation else None
+        inscription = participation._rlq_inscription_signee(sig) if participation else None
         if not inscription:
             return self._introuvable()
         inscription.action_cancel()

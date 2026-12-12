@@ -94,7 +94,7 @@ class TestRlqGroupesInscrits(TransactionCase):
 
     def _sondage_presentiel(self):
         sondage = self.env["survey.survey"].create({"title": "Sondage JPOL26", "access_mode": "public"})
-        groupe = self.env["res.groups"].create({"name": "JPOL26-Présentiel"})
+        groupe = self.env["res.groups"].create({"name": "JPOL26-Présentiel", "rlq_attribution_auto": True})
         question = self.env["survey.question"].create({
             "survey_id": sondage.id, "title": "Serez-vous présent à l'ÉTS ?", "question_type": "simple_choice",
             "suggested_answer_ids": [(0, 0, {"value": "Oui", "rlq_group_id": groupe.id}), (0, 0, {"value": "Non"})],
@@ -210,7 +210,7 @@ class TestRlqGroupesInscrits(TransactionCase):
 
     def test_parametre_zero_desactive_les_etiquettes(self):
         self.env["ir.config_parameter"].sudo().set_param("rlq_survey_report.etiquettes_groupes", "0")
-        groupe = self.env["res.groups"].create({"name": "SANS-ETIQUETTE"})
+        groupe = self.env["res.groups"].create({"name": "SANS-ETIQUETTE", "rlq_attribution_auto": True})
         self.env["survey.question.answer"].create({"value": "x", "rlq_group_id": groupe.id, "question_id": self._sondage_presentiel()[2].id})
         self.assertFalse(groupe.rlq_category_id)
 
@@ -354,3 +354,56 @@ class TestRlqGroupesInscrits(TransactionCase):
         self.assertEqual(modele._cron_rlq_synchroniser_evenements(), 0)                       # intervalle pas écoulé
         evenement.write({"rlq_synchro_derniere": fields.Datetime.now() - timedelta(minutes=16), "date_end": fields.Datetime.now() - timedelta(days=2)})
         self.assertEqual(modele._cron_rlq_synchroniser_evenements(), 0)                       # terminé depuis plus d'un jour : arrêt automatique
+
+    # ---- v1.147.0: only the groups allowed by an administrator are given automatically (NOT RUN: no Odoo instance) ----
+    def test_groupe_d_administration_refuse(self):
+        admin = self.env.ref("base.group_system")
+        with self.assertRaises(ValidationError):
+            self.billets["Visiteur"].rlq_group_id = admin
+        admin.rlq_attribution_auto = True                                     # even checked, an administration group stays refused
+        self.assertFalse(admin._rlq_attribuables())
+        herite = self.env["res.groups"].create({"name": "RLQ-Herite", "rlq_attribution_auto": True, "implied_ids": [(4, admin.id)]})
+        self.assertFalse(herite._rlq_attribuables())
+
+    def test_lien_ancien_vers_un_groupe_non_permis_sans_effet(self):
+        groupe = self.billets["Visiteur"].rlq_group_id
+        groupe.rlq_attribution_auto = False
+        u = self._utilisateur("Lise")
+        inscription = self._inscription(u.partner_id, "Visiteur")
+        self.assertFalse(self._dans_groupe(u, "Visiteur"))
+        u.write({self.champ: [(4, groupe.id)]})
+        inscription.action_cancel()
+        self.assertTrue(self._dans_groupe(u, "Visiteur"))                     # nor removed
+
+    def test_annulation_seulement_avec_la_signature_du_courriel(self):
+        sondage = self.env["survey.survey"].create({"title": "Confirmation"})
+        self.billets["Visiteur"].rlq_survey_id = sondage
+        partner = self.env["res.partner"].create({"name": "Nora", "email": "nora_b@example.com"})
+        inscription = self._inscription(partner, "Visiteur")
+        self.evenement.write({"date_begin": fields.Datetime.now(), "date_end": fields.Datetime.now() + timedelta(days=2)})
+        creer = self.env["survey.user_input"].create
+        for adresse in ("%", "%@example.com", "noraxb@example.com", "nora_b@example.com,x@example.org"):
+            self.assertFalse(creer({"survey_id": sondage.id, "email": adresse})._rlq_inscription_associee(), adresse)
+        participation = creer({"survey_id": sondage.id, "email": "Nora_B@example.com"})
+        self.assertEqual(participation._rlq_inscription_associee(), inscription)
+        signature = participation._rlq_signature_annulation(inscription)
+        self.assertIn(signature, participation._rlq_liens_html())
+        self.assertEqual(participation._rlq_inscription_signee(signature), inscription)
+        autre = creer({"survey_id": sondage.id, "email": "nora_b@example.com"})
+        for fausse in ("", "x", "%d-" % inscription.id, signature[:-1], "é", "0-" + "a" * 64):
+            self.assertIsNone(participation._rlq_inscription_signee(fausse), fausse)
+        self.assertIsNone(autre._rlq_inscription_signee(signature))           # signature of another participation
+        inscription.action_cancel()
+        self.assertIsNone(participation._rlq_inscription_signee(signature))
+
+    def test_purge_des_copies_non_anonymisees_de_l_historique(self):
+        creer = self.env["rlq.survey.report.acces"].sudo().create
+        commun = {"user_id": self.env.uid, "action": "excel", "fichier_telecharger": "eA=="}
+        vieux = fields.Datetime.now() - timedelta(days=4)
+        nominatif = creer(dict(commun, anonymise=False, date_acces=vieux))
+        recent = creer(dict(commun, anonymise=False))
+        anonyme = creer(dict(commun, anonymise=True, date_acces=vieux))
+        self.env["rlq.survey.report.wizard"]._cron_purger_pieces_jointes(jours=3)
+        self.assertFalse(nominatif.fichier_telecharger)
+        self.assertTrue(recent.fichier_telecharger)
+        self.assertTrue(anonyme.fichier_telecharger)

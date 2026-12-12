@@ -62,7 +62,7 @@ def download_xlsx(page, content, prefix, summary, count):
     try:                                                    # traceability, like the survey reports; never blocks the export
         page.env["rlq.survey.report.acces"].sudo().create({
             "user_id": page.env.user.id, "action": "excel", "nom_fichier": name, "attachment_id": attachment.id,
-            "fichier_telecharger": attachment.sudo().datas, "anonymise": False, "nb_sondages": 0,
+            "anonymise": False,                 # v1.147.0: no copy in the history: this file is not encrypted "nb_sondages": 0,
             "resume_sondages": (summary or "")[:250],
         })
     except Exception:  # noqa: BLE001

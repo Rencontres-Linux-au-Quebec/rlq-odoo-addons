@@ -34,7 +34,7 @@ anonyme ou participant sans courriel) ; le courriel en file est supprimé après
 """
 import logging
 
-from odoo import api, fields, models
+from odoo import api, fields, models, tools
 
 from . import report_builder as rb
 
@@ -149,13 +149,35 @@ class SurveyUserInputReponses(models.Model):
         self.ensure_one()
         if self.test_entry or not self.access_token:
             return None
-        inscription = self._rlq_inscription_associee()
+        return self._rlq_si_annulable(self._rlq_inscription_associee())
+
+    @staticmethod
+    def _rlq_si_annulable(inscription):
+        """`inscription` si la personne peut encore l'annuler elle-même, sinon None."""
         if not inscription or inscription.state in ("cancel", "done"):
             return None
         fin = getattr(inscription.event_id, "date_end", False)
         if fin and fin < fields.Datetime.now():
             return None
         return inscription
+
+    def _rlq_signature_annulation(self, inscription):
+        """v1.147.0: signature of the link « Je ne peux plus venir »: it is only in the e-mail sent to the address of the registration,
+        so it proves that the person reads that mailbox. The token of the participation proves nothing: whoever starts the
+        survey has one, with the address of their choice."""
+        self.ensure_one()
+        return "%d-%s" % (inscription.id, tools.hmac(self.sudo().env, "rlq_survey_report-annulation", (self.id, inscription.id)))
+
+    def _rlq_inscription_signee(self, signature):
+        """The registration named by a valid signature, if it can still be cancelled; otherwise None (v1.147.0)."""
+        self.ensure_one()
+        numero = str(signature or "").partition("-")[0]
+        if self.test_entry or not signature.isascii() or not numero.isdigit() or len(numero) > 9:
+            return None
+        inscription = self.env["event.registration"].sudo().browse(int(numero)).exists()
+        if not inscription or not tools.consteq(self._rlq_signature_annulation(inscription), signature):
+            return None
+        return self._rlq_si_annulable(inscription)
 
     def _rlq_liens_html(self):
         """Liens du bas du courriel de réponses ; chaîne vide si aucun ne s'applique ou en cas d'erreur (le courriel ne doit
@@ -164,9 +186,10 @@ class SurveyUserInputReponses(models.Model):
         try:
             base = self.survey_id.get_base_url().rstrip("/")
             racine = "%s/rlq_survey_report/reponses/%s" % (base, self.access_token)
+            inscription = self._rlq_inscription_annulable()
             return rb.html_liens_courriel(
                 racine + "/modifier" if self._rlq_peut_modifier() else None,
-                racine + "/annuler" if self._rlq_inscription_annulable() else None,
+                "%s/annuler?sig=%s" % (racine, self._rlq_signature_annulation(inscription)) if inscription else None,
             )
         except Exception:  # noqa: BLE001
             _logger.info("rlq_survey_report : liens du courriel non calculés pour la participation %s", self.id, exc_info=True)
@@ -189,9 +212,9 @@ class SurveyUserInputReponses(models.Model):
             critere_sondage = ["|"] + critere_sondage + [("event_id.survey_id", "=", self.survey_id.id)]
         try:
             return inscriptions.sudo().search([
-                ("email", "=ilike", adresse),
+                ("email", "=ilike", rb.motif_courriel(adresse)),
                 ("state", "!=", "cancel"),
-            ] + critere_sondage, order="id desc", limit=1)
+            ] + critere_sondage, order="id desc").filtered(lambda i: rb.meme_courriel(i.email, adresse))[:1]
         except Exception:  # noqa: BLE001 - pas de résumé plutôt qu'une erreur
             _logger.info("rlq_survey_report : inscription non trouvée pour la participation %s", self.id, exc_info=True)
             return inscriptions
