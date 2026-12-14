@@ -2,6 +2,15 @@
 
 ## rlq_attack_report
 
+### 18.0.1.1.0 - Reports read from /var/lib/attack-daily-report: no login, no API key, nothing in the database
+
+- Reason for the request: the administrator asked why attack-daily-report.py needed ODOO_LOGIN, ODOO_API_KEY and ODOO_DB when the other rlq modules show their pages without them, and approved a folder shared with Odoo, /var/lib/attack-daily-report/ (20261214.162643).
+- Changes: model rlq.attack.report, group "Attack report: publication", its rule, the menu "Kept reports" and their views removed; new reports.py (list_reports, describe, report_path: plain Python, also tested outside Odoo); the viewer rlq.attack.report.viewer picks a file name (Selection of the files of the folder, latest first) and shows the date and time of generation and the server (from the name), the period, the number of abnormal values and the version (from <meta name="rlq-attack-report"> of the page), the number of reports and the folder; route /rlq_attack_report/file/<name> instead of /rlq_attack_report/<id>/html; system parameter rlq_attack_report.folder (default /var/lib/attack-daily-report) instead of rlq_attack_report.keep (the retention is done by attack-daily-report.py). Manifest (description FR and EN, data), i18n/fr.po, README.md, tests/test_attack_report.py rewritten, new tests/test_reports.py.
+- Bugs fixed: none.
+- Safeguards and edge cases: only the names YYYY-MM-DD_HHMMSS_server.html of the folder are listed and served, never another file, a path with "..", or a link that leads elsewhere; a file over 20 MB is not served; a folder missing or unreadable by Odoo is explained in the page; a page without <meta> is still listed; the frame stays sandboxed.
+- Checks performed: tests/test_reports.py run outside Odoo (3 tests OK); Python files compiled; XML parsed; ruff clean. No Odoo instance here: tests/test_attack_report.py was not run.
+- Action required: install the module (or -u rlq_attack_report if 18.0.1.0.0 is installed: the model rlq.attack.report, its records and the group "Attack report: publication" are removed; a robot account added to that group for 18.0.1.0.0 no longer needs it, nor its API key) on DEV, then on PROD; run attack-daily-report.py 0.10 or later with --html-odoo as root in the container of Odoo. Nothing to create in Odoo.
+
 ### 18.0.1.0.0 - Settings > RLQ > Attack report: the HTML reports of attack-daily-report.py kept in Odoo, picked from a list
 
 - Reason for the request: the administrator wants attack-daily-report.py --html-odoo to create a web page directly in Odoo, in a new menu Settings -> RLQ -> Rapport d'attaques, with the date and time of generation, the last reports kept and a selector to show the wanted one (20261214.155016).

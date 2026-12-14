@@ -3,7 +3,7 @@
 <!-- Copyright (C) 2026 Rencontres Linux au Quebec contributors -->
 <!-- Licence: GNU Affero General Public License v3 or later (https://www.gnu.org/licenses/agpl-3.0.html) -->
 <odoo>
-    <!-- Viewer: pick a report in the list, the page is shown below (latest report by default). -->
+    <!-- Viewer: pick a report file in the list, the page is shown below (latest report by default). -->
     <record id="view_rlq_attack_report_viewer_form" model="ir.ui.view">
         <field name="name">rlq.attack.report.viewer.form</field>
         <field name="model">rlq.attack.report.viewer</field>
@@ -12,16 +12,16 @@
                 <sheet>
                     <group>
                         <group>
-                            <field name="report_id" options="{'no_create': True, 'no_open': True}"
-                                   placeholder="Pick a report..."/>
-                            <field name="generated_at" readonly="1"/>
+                            <field name="report_name" placeholder="Pick a report..."/>
+                            <field name="generated" readonly="1"/>
                             <field name="host" readonly="1"/>
+                            <field name="period" readonly="1"/>
                         </group>
                         <group>
-                            <field name="period" readonly="1"/>
                             <field name="abnormal" readonly="1"/>
                             <field name="program_version" readonly="1"/>
                             <field name="count" readonly="1"/>
+                            <field name="folder" readonly="1"/>
                         </group>
                     </group>
                     <field name="frame" readonly="1" nolabel="1" widget="html"/>
@@ -37,66 +37,6 @@
         <field name="target">current</field>
     </record>
 
-    <!-- Kept reports: to open or delete some. -->
-    <record id="view_rlq_attack_report_list" model="ir.ui.view">
-        <field name="name">rlq.attack.report.list</field>
-        <field name="model">rlq.attack.report</field>
-        <field name="arch" type="xml">
-            <list string="Kept reports" create="0" edit="0">
-                <field name="generated_at"/>
-                <field name="host"/>
-                <field name="period"/>
-                <field name="days" optional="hide"/>
-                <field name="abnormal"/>
-                <field name="program_version" optional="hide"/>
-                <field name="create_uid" optional="hide" string="Sent by"/>
-            </list>
-        </field>
-    </record>
-
-    <record id="view_rlq_attack_report_search" model="ir.ui.view">
-        <field name="name">rlq.attack.report.search</field>
-        <field name="model">rlq.attack.report</field>
-        <field name="arch" type="xml">
-            <search>
-                <field name="host"/>
-                <filter name="with_abnormal" string="With abnormal values" domain="[('abnormal', '>', 0)]"/>
-                <group expand="0" string="Group by">
-                    <filter name="by_host" string="Server" context="{'group_by': 'host'}"/>
-                </group>
-            </search>
-        </field>
-    </record>
-
-    <record id="view_rlq_attack_report_form" model="ir.ui.view">
-        <field name="name">rlq.attack.report.form</field>
-        <field name="model">rlq.attack.report</field>
-        <field name="arch" type="xml">
-            <form string="Attack report" create="0" edit="0">
-                <sheet>
-                    <group>
-                        <group>
-                            <field name="generated_at"/>
-                            <field name="host"/>
-                            <field name="period"/>
-                        </group>
-                        <group>
-                            <field name="days"/>
-                            <field name="abnormal"/>
-                            <field name="program_version"/>
-                        </group>
-                    </group>
-                </sheet>
-            </form>
-        </field>
-    </record>
-
-    <record id="action_rlq_attack_report_list" model="ir.actions.act_window">
-        <field name="name">Kept reports</field>
-        <field name="res_model">rlq.attack.report</field>
-        <field name="view_mode">list,form</field>
-    </record>
-
     <menuitem id="menu_rlq_settings_root"
               name="RLQ"
               parent="base.menu_administration"
@@ -109,11 +49,4 @@
               action="action_rlq_attack_report_viewer"
               groups="base.group_system"
               sequence="10"/>
-
-    <menuitem id="menu_rlq_attack_report_list"
-              name="Kept reports"
-              parent="menu_rlq_settings_root"
-              action="action_rlq_attack_report_list"
-              groups="base.group_system"
-              sequence="20"/>
 </odoo>
