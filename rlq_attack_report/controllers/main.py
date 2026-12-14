@@ -2,9 +2,12 @@
 # Copyright (C) 2026 Services-Conseils Linux Inc. (info@rencontres-linux.quebec)
 # Copyright (C) 2026 Rencontres Linux au Quebec contributors
 # Licence: GNU Affero General Public License v3 or later (https://www.gnu.org/licenses/agpl-3.0.html)
-"""Serves the HTML page of a report to the viewer frame, isolated from Odoo."""
+"""Serves the HTML page of a report file to the viewer frame, isolated from Odoo."""
 from odoo import http
 from odoo.http import request
+
+from ..models.rlq_attack_report_viewer import report_folder
+from ..reports import report_path
 
 # sandbox without allow-same-origin: the page gets an opaque origin, its script (column choice of the report) can run but cannot
 # read the cookies of Odoo nor call it; nothing is loaded from elsewhere (the report is self-contained).
@@ -14,14 +17,19 @@ CSP = ("sandbox allow-scripts; default-src 'none'; style-src 'unsafe-inline'; sc
 
 class RlqAttackReportController(http.Controller):
 
-    @http.route("/rlq_attack_report/<int:report_id>/html", type="http", auth="user", methods=["GET"])
-    def report_html(self, report_id, **_kw):
+    @http.route("/rlq_attack_report/file/<string:name>", type="http", auth="user", methods=["GET"])
+    def report_file(self, name, **_kw):
         if not request.env.user.has_group("base.group_system"):
             return request.not_found()
-        report = request.env["rlq.attack.report"].sudo().browse(report_id).exists()
-        if not report:
+        path = report_path(report_folder(request.env), name)
+        if not path:
             return request.not_found()
-        return request.make_response(report.html or "", headers=[
+        try:
+            with open(path, "rb") as f:
+                body = f.read()
+        except OSError:
+            return request.not_found()
+        return request.make_response(body, headers=[
             ("Content-Type", "text/html; charset=utf-8"),
             ("Content-Security-Policy", CSP),
             ("X-Content-Type-Options", "nosniff"),

@@ -15,84 +15,11 @@ msgstr ""
 #: model:ir.ui.menu,name:rlq_attack_report.menu_rlq_attack_report_viewer
 #: model:ir.actions.act_window,name:rlq_attack_report.action_rlq_attack_report_viewer
 #: model_terms:ir.ui.view,arch_db:rlq_attack_report.view_rlq_attack_report_viewer_form
-#: model_terms:ir.ui.view,arch_db:rlq_attack_report.view_rlq_attack_report_form
 msgid "Attack report"
 msgstr "Rapport d'attaques"
 
 #. module: rlq_attack_report
-#: model:ir.ui.menu,name:rlq_attack_report.menu_rlq_attack_report_list
-#: model:ir.actions.act_window,name:rlq_attack_report.action_rlq_attack_report_list
-#: model_terms:ir.ui.view,arch_db:rlq_attack_report.view_rlq_attack_report_list
-msgid "Kept reports"
-msgstr "Rapports conservés"
-
-#. module: rlq_attack_report
-#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report__generated_at
-msgid "Generated on"
-msgstr "Généré le"
-
-#. module: rlq_attack_report
-#: model:ir.model.fields,help:rlq_attack_report.field_rlq_attack_report__generated_at
-msgid "Date and time at which attack-daily-report.py generated the HTML page."
-msgstr "Date et heure auxquelles attack-daily-report.py a produit la page HTML."
-
-#. module: rlq_attack_report
-#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report__host
-#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__host
-#: model_terms:ir.ui.view,arch_db:rlq_attack_report.view_rlq_attack_report_search
-msgid "Server"
-msgstr "Serveur"
-
-#. module: rlq_attack_report
-#: model:ir.model.fields,help:rlq_attack_report.field_rlq_attack_report__host
-msgid "Name of the server that produced the report."
-msgstr "Nom du serveur qui a produit le rapport."
-
-#. module: rlq_attack_report
-#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report__days
-msgid "Days"
-msgstr "Jours"
-
-#. module: rlq_attack_report
-#: model:ir.model.fields,help:rlq_attack_report.field_rlq_attack_report__days
-msgid "Number of days covered by the report."
-msgstr "Nombre de jours couverts par le rapport."
-
-#. module: rlq_attack_report
-#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report__period
-#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__period
-msgid "Period"
-msgstr "Période"
-
-#. module: rlq_attack_report
-#: model:ir.model.fields,help:rlq_attack_report.field_rlq_attack_report__period
-msgid "First and last day of the report."
-msgstr "Premier et dernier jour du rapport."
-
-#. module: rlq_attack_report
-#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report__program_version
-#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__program_version
-msgid "Program version"
-msgstr "Version du programme"
-
-#. module: rlq_attack_report
-#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report__abnormal
-#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__abnormal
-msgid "Abnormal values"
-msgstr "Valeurs anormales"
-
-#. module: rlq_attack_report
-#: model:ir.model.fields,help:rlq_attack_report.field_rlq_attack_report__abnormal
-msgid "Number of values shown in color (red or yellow) in the report."
-msgstr "Nombre de valeurs en couleur (rouge ou jaune) dans le rapport."
-
-#. module: rlq_attack_report
-#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report__html
-msgid "HTML page"
-msgstr "Page HTML"
-
-#. module: rlq_attack_report
-#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__report_id
+#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__report_name
 msgid "Report"
 msgstr "Rapport"
 
@@ -102,39 +29,39 @@ msgid "Pick a report..."
 msgstr "Choisir un rapport..."
 
 #. module: rlq_attack_report
+#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__generated
+msgid "Generated on"
+msgstr "Généré le"
+
+#. module: rlq_attack_report
+#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__host
+msgid "Server"
+msgstr "Serveur"
+
+#. module: rlq_attack_report
+#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__period
+msgid "Period"
+msgstr "Période"
+
+#. module: rlq_attack_report
+#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__abnormal
+msgid "Abnormal values"
+msgstr "Valeurs anormales"
+
+#. module: rlq_attack_report
+#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__program_version
+msgid "Program version"
+msgstr "Version du programme"
+
+#. module: rlq_attack_report
 #: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__count
 msgid "Reports kept"
-msgstr "Rapports conservés (nombre)"
+msgstr "Rapports conservés"
 
 #. module: rlq_attack_report
-#: model_terms:ir.ui.view,arch_db:rlq_attack_report.view_rlq_attack_report_search
-msgid "With abnormal values"
-msgstr "Avec des valeurs anormales"
-
-#. module: rlq_attack_report
-#: model_terms:ir.ui.view,arch_db:rlq_attack_report.view_rlq_attack_report_search
-msgid "Group by"
-msgstr "Regrouper par"
-
-#. module: rlq_attack_report
-#: model_terms:ir.ui.view,arch_db:rlq_attack_report.view_rlq_attack_report_list
-msgid "Sent by"
-msgstr "Envoyé par"
-
-#. module: rlq_attack_report
-#: model:res.groups,name:rlq_attack_report.group_rlq_attack_report_publisher
-msgid "Attack report: publication"
-msgstr "Rapport d'attaques : publication"
-
-#. module: rlq_attack_report
-#: model:res.groups,comment:rlq_attack_report.group_rlq_attack_report_publisher
-msgid "Account used by attack-daily-report.py --html-odoo (rlq-admin-tools) to send its reports."
-msgstr "Compte utilisé par attack-daily-report.py --html-odoo (rlq-admin-tools) pour envoyer ses rapports."
-
-#. module: rlq_attack_report
-#: model:ir.model,name:rlq_attack_report.model_rlq_attack_report
-msgid "Attack report (attack-daily-report.py)"
-msgstr "Rapport d'attaques (attack-daily-report.py)"
+#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__folder
+msgid "Folder"
+msgstr "Dossier"
 
 #. module: rlq_attack_report
 #: model:ir.model,name:rlq_attack_report.model_rlq_attack_report_viewer
