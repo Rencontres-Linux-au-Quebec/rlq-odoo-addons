@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Services-Conseils Linux Inc. (info@rencontres-linux.quebec) -->
+<!-- Copyright (C) 2026 Rencontres Linux au Quebec contributors -->
+<!-- Licence: GNU Affero General Public License v3 or later (https://www.gnu.org/licenses/agpl-3.0.html) -->
+<odoo>
+    <!-- The account of attack-daily-report.py, option html-odoo (a robot such as tux-bot): it may only add reports, and read its own. -->
+    <record id="group_rlq_attack_report_publisher" model="res.groups">
+        <field name="name">Attack report: publication</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+        <field name="comment">Account used by attack-daily-report.py --html-odoo (rlq-admin-tools) to send its reports.</field>
+    </record>
+
+    <record id="rule_rlq_attack_report_publisher_own" model="ir.rule">
+        <field name="name">Attack report: the publisher reads only its own reports</field>
+        <field name="model_id" ref="model_rlq_attack_report"/>
+        <field name="groups" eval="[(4, ref('group_rlq_attack_report_publisher'))]"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

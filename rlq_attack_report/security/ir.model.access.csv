@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_rlq_attack_report_system,rlq attack report system,model_rlq_attack_report,base.group_system,1,0,0,1
+access_rlq_attack_report_publisher,rlq attack report publisher,model_rlq_attack_report,group_rlq_attack_report_publisher,1,0,1,0
+access_rlq_attack_report_viewer_system,rlq attack report viewer system,model_rlq_attack_report_viewer,base.group_system,1,1,1,1
