@@ -19,9 +19,17 @@ class RlqAttackReportController(http.Controller):
 
     @http.route("/rlq_attack_report/file/<string:name>", type="http", auth="user", methods=["GET"])
     def report_file(self, name, **_kw):
+        return self._serve(name, hourly=False)
+
+    @http.route("/rlq_attack_report/hourly/<string:name>", type="http", auth="user", methods=["GET"])
+    def report_hourly_file(self, name, **_kw):
+        # 18.0.1.2.0: the hourly reports of the subfolder "hourly", same rules and same sandbox.
+        return self._serve(name, hourly=True)
+
+    def _serve(self, name, hourly):
         if not request.env.user.has_group("base.group_system"):
             return request.not_found()
-        path = report_path(report_folder(request.env), name)
+        path = report_path(report_folder(request.env), name, hourly)
         if not path:
             return request.not_found()
         try:

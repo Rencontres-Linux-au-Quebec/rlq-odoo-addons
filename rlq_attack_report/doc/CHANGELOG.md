@@ -2,6 +2,15 @@
 
 ## rlq_attack_report
 
+### 18.0.1.2.0 - Settings > RLQ > Attack report (hourly): the hourly reports in the same viewer
+
+- Reason for the request: the hourly reports of attack-daily-report.py (one file per hour, a table of 24 hours) are used to validate the figures; they must be visible in Odoo too, in the same menu as the daily report.
+- Changes: reports.py: HOURLY_SUBDIR ("hourly"), HOURLY_NAME_RE (rapport-AAAAMMJJ_HH.html), describe/list_reports/report_path take hourly=False (default: daily, unchanged); folder_of(). models/rlq_attack_report_viewer.py: is_hourly(env) reads the context rlq_report_kind; the list, the page, the folder and the messages follow it. controllers/main.py: route /rlq_attack_report/hourly/<name> with the same checks and sandbox (_serve). views/rlq_attack_report_views.xml: action and menu "Attack report (hourly)" under Settings > RLQ (sequence 20). i18n/fr.po: the new menu name. tests/test_reports.py: 3 tests for hourly reports (6 tests OK, outside Odoo). README updated.
+- Bugs fixed: none.
+- Safeguards and edge cases: the hourly names are matched only by HOURLY_NAME_RE, in the subfolder "hourly" only (a daily report is not listed, a link to elsewhere is refused, as before). The host of an hourly report is read from the page; without it the host is empty. When the subfolder does not exist the viewer says how to enable the timer.
+- Checks performed: tests/test_reports.py outside Odoo: 6 tests OK; ruff clean; Python files parsed; XML parsed. No Odoo instance here: the views and the controller were not loaded in Odoo.
+- Action required: update the module on DEV, then PROD (-u rlq_attack_report). The reading of the hourly folder by Odoo needs the group of the folder: attack-daily-report.py --hourly-enable must set it (companion change in rlq-admin-tools, PR to follow); until then the menu says the folder is not readable.
+
 ### 18.0.1.1.0 - Reports read from /var/lib/attack-daily-report: no login, no API key, nothing in the database
 
 - Reason for the request: the administrator asked why attack-daily-report.py needed ODOO_LOGIN, ODOO_API_KEY and ODOO_DB when the other rlq modules show their pages without them, and approved a folder shared with Odoo, /var/lib/attack-daily-report/ (20261214.162643).
