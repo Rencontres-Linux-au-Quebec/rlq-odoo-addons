@@ -56,5 +56,34 @@ class TestReports(unittest.TestCase):
             self.assertIsNone(reports.report_path(self.folder, name), name)
 
 
+    def write_hourly(self, name, text=META):
+        os.makedirs(os.path.join(self.folder, "hourly"), exist_ok=True)
+        with open(os.path.join(self.folder, "hourly", name), "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def test_hourly_reports_read_from_the_subfolder(self):
+        self.write_hourly("rapport-20261214_16.html")
+        self.write_hourly("rapport-20261214_17.html")
+        self.write_hourly("notes.txt")
+        self.write("2026-12-14_160512_odoo18.html")                # a daily report is not an hourly one
+        found, problem = reports.list_reports(self.folder, hourly=True)
+        self.assertEqual(problem, "")
+        self.assertEqual([r["name"] for r in found], ["rapport-20261214_17.html", "rapport-20261214_16.html"])
+        self.assertEqual(found[0]["generated"], "2026-12-14 17:00:00")
+        self.assertEqual(found[0]["host"], "odoo18")               # from the page itself
+
+    def test_hourly_daily_and_missing(self):
+        self.write("2026-12-14_160512_odoo18.html")
+        self.assertEqual(reports.list_reports(self.folder, hourly=True), ([], "missing"))   # no hourly subfolder yet
+        self.assertEqual(reports.list_reports(self.folder)[0][0]["name"], "2026-12-14_160512_odoo18.html")
+
+    def test_hourly_report_path_only_for_hourly_names(self):
+        self.write_hourly("rapport-20261214_16.html")
+        self.write("2026-12-14_160512_odoo18.html")
+        self.assertTrue(reports.report_path(self.folder, "rapport-20261214_16.html", hourly=True))
+        for name in ("2026-12-14_160512_odoo18.html", "../rapport-20261214_16.html", "rapport-20261214_16.html/../x", ""):
+            self.assertIsNone(reports.report_path(self.folder, name, hourly=True), name)
+        self.assertIsNone(reports.report_path(self.folder, "rapport-20261214_16.html"))   # daily kind: not in the root folder
+
 if __name__ == "__main__":
     unittest.main()

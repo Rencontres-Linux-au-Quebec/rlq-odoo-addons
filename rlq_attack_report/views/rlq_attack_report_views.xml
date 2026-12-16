@@ -49,4 +49,20 @@
               action="action_rlq_attack_report_viewer"
               groups="base.group_system"
               sequence="10"/>
+
+    <!-- 18.0.1.2.0: the same viewer for the hourly reports (subfolder hourly, written by the timer of attack-daily-report.py hourly-enable). -->
+    <record id="action_rlq_attack_report_viewer_hourly" model="ir.actions.act_window">
+        <field name="name">Attack report (hourly)</field>
+        <field name="res_model">rlq.attack.report.viewer</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'rlq_report_kind': 'hourly'}</field>
+    </record>
+
+    <menuitem id="menu_rlq_attack_report_viewer_hourly"
+              name="Attack report (hourly)"
+              parent="menu_rlq_settings_root"
+              action="action_rlq_attack_report_viewer_hourly"
+              groups="base.group_system"
+              sequence="20"/>
 </odoo>

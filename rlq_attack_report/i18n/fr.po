@@ -67,3 +67,9 @@ msgstr "Dossier"
 #: model:ir.model,name:rlq_attack_report.model_rlq_attack_report_viewer
 msgid "Attack report viewer"
 msgstr "Visionneuse du rapport d'attaques"
+
+#. module: rlq_attack_report
+#: model:ir.actions.act_window,name:rlq_attack_report.action_rlq_attack_report_viewer_hourly
+#: model:ir.ui.menu,name:rlq_attack_report.menu_rlq_attack_report_viewer_hourly
+msgid "Attack report (hourly)"
+msgstr "Rapport d'attaques (horaire)"

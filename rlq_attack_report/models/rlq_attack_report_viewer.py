@@ -7,11 +7,16 @@ from markupsafe import Markup
 
 from odoo import api, fields, models
 
-from ..reports import FOLDER_DEFAULT, FOLDER_PARAMETER, list_reports
+from ..reports import FOLDER_DEFAULT, FOLDER_PARAMETER, folder_of, list_reports
 
 
 def report_folder(env):
     return env["ir.config_parameter"].sudo().get_param(FOLDER_PARAMETER, FOLDER_DEFAULT) or FOLDER_DEFAULT
+
+
+def is_hourly(env):
+    """18.0.1.2.0: the menu "Attack report (hourly)" opens the viewer with the context rlq_report_kind = hourly."""
+    return env.context.get("rlq_report_kind") == "hourly"
 
 
 class RlqAttackReportViewer(models.TransientModel):
@@ -19,11 +24,11 @@ class RlqAttackReportViewer(models.TransientModel):
     _description = "Attack report viewer"
 
     def _report_selection(self):
-        reports, _problem = list_reports(report_folder(self.env))
+        reports, _problem = list_reports(report_folder(self.env), is_hourly(self.env))
         return [(r["name"], f"{r['generated']} - {r['host']}" + (f" ({r['period']})" if r["period"] else "")) for r in reports]
 
     def _default_report(self):
-        reports, _problem = list_reports(report_folder(self.env))
+        reports, _problem = list_reports(report_folder(self.env), is_hourly(self.env))
         return reports[0]["name"] if reports else False
 
     report_name = fields.Selection(selection="_report_selection", string="Report", default=_default_report)
@@ -39,7 +44,8 @@ class RlqAttackReportViewer(models.TransientModel):
     @api.depends("report_name")
     def _compute_report(self):
         folder = report_folder(self.env)
-        reports, problem = list_reports(folder)
+        hourly = is_hourly(self.env)
+        reports, problem = list_reports(folder, hourly)
         by_name = {r["name"]: r for r in reports}
         for viewer in self:
             info = by_name.get(viewer.report_name) or {}
@@ -49,10 +55,10 @@ class RlqAttackReportViewer(models.TransientModel):
             viewer.abnormal = info.get("abnormal", 0)
             viewer.program_version = info.get("version", "")
             viewer.count = len(reports)
-            viewer.folder = folder
+            viewer.folder = folder_of(folder, hourly)
             if info:
                 # Served by the controller with a Content-Security-Policy sandbox: the script of the page cannot reach Odoo.
-                url = f"/rlq_attack_report/file/{info['name']}"
+                url = f"/rlq_attack_report/{'hourly' if hourly else 'file'}/{info['name']}"
                 viewer.frame = Markup('<iframe src="%s" title="Attack report" sandbox="allow-scripts" '
                                       'style="width:100%%;height:80vh;border:1px solid #ccc;border-radius:4px;background:#fff"></iframe>') % url
             elif problem == "unreadable":
@@ -60,6 +66,11 @@ class RlqAttackReportViewer(models.TransientModel):
                                       "(attack-daily-report.py sets it, or ODOO_HTML_GROUP).</p><p>Odoo ne peut pas lire <code>%s</code> : "
                                       "le compte qui fait tourner Odoo doit être dans le groupe du dossier (attack-daily-report.py le règle, "
                                       "ou ODOO_HTML_GROUP).</p>") % (folder, folder)
+            elif hourly:
+                viewer.frame = Markup("<p>No hourly report yet in <code>%s</code>: run <code>attack-daily-report.py --hourly-enable</code> "
+                                      "as root in this container (rlq-admin-tools).</p><p>Aucun rapport horaire pour l'instant dans "
+                                      "<code>%s</code> : lancer <code>attack-daily-report.py --hourly-enable</code> en root dans ce "
+                                      "conteneur (rlq-admin-tools).</p>") % (viewer.folder, viewer.folder)
             else:
                 viewer.frame = Markup("<p>No report yet in <code>%s</code>: run <code>attack-daily-report.py --html-odoo</code> as root "
                                       "in this container (rlq-admin-tools).</p><p>Aucun rapport pour l'instant dans <code>%s</code> : lancer "
