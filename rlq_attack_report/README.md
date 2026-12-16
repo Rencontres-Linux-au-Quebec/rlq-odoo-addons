@@ -29,9 +29,9 @@ nginx, application), the attacks, the abnormal values in color and the recommend
 Affiche dans Odoo les rapports HTML d'`attack-daily-report.py --html-odoo` (rlq-admin-tools) : le parcours des requêtes jour par jour
 (pare-feu, nginx, application), les attaques, les valeurs anormales en couleur et les recommandations.
 
-- **Paramètres > RLQ > Rapport d'attaques** (administrateurs) : date et heure de génération, serveur, période, nombre de valeurs
+- **RLQ > Sécurité > Rapport d'attaques** (administrateurs) : date et heure de génération, serveur, période, nombre de valeurs
   anormales, et une liste pour choisir le rapport à afficher (le plus récent par défaut). La page s'affiche en dessous.
-- **Paramètres > RLQ > Rapport d'attaques (horaire)** : même affichage pour les rapports horaires de `/var/lib/attack-daily-report/hourly/` (`rapport-AAAAMMJJ_HH.html`), écrits chaque heure par le minuteur `attack-daily-report.py --hourly-enable` (root, rlq-admin-tools).
+- **RLQ > Sécurité > Rapport d'attaques (horaire)** : même affichage pour les rapports horaires de `/var/lib/attack-daily-report/hourly/` (`rapport-AAAAMMJJ_HH.html`), écrits chaque heure par le minuteur `attack-daily-report.py --hourly-enable` (root, rlq-admin-tools).
 - Les rapports sont des fichiers de `/var/lib/attack-daily-report/` (`AAAA-MM-JJ_HHMMSS_serveur.html`), écrits par
   `attack-daily-report.py` lancé en root dans le conteneur d'Odoo. Le dossier appartient à root avec le groupe du compte qui fait tourner
   Odoo (750, fichiers 640) : Odoo les lit et ne peut pas les changer. **Ni identifiant, ni clé d'API, rien dans la base de données.**

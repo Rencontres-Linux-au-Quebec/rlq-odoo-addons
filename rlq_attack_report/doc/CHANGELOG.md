@@ -2,6 +2,15 @@
 
 ## rlq_attack_report
 
+### 18.0.1.3.0 - Top menu RLQ: Sécurité holds the attack reports
+
+- Reason for the request: the attack reports were under Paramètres > RLQ. They must be in a top menu RLQ, at the same level as Paramètres, with a sub-menu Sécurité.
+- Changes: views/rlq_attack_report_views.xml: new top menu menu_rlq_root "RLQ" (sequence 90, group system). The former menu_rlq_settings_root (id kept, so no duplicate in Paramètres) is now the sub-menu "Sécurité" (sequence 10) under RLQ; it leaves Paramètres. Its two children (Attack report, Attack report (hourly)) are unchanged. README updated to the new paths.
+- Bugs fixed: none.
+- Safeguards and edge cases: the id of the former menu is kept, so Odoo moves the record and leaves no empty "RLQ" under Paramètres. The top menu sequence is 90: Odoo lists the top menus by sequence, so RLQ appears before Paramètres if its sequence is lower than the one of Paramètres (to check on PROD).
+- Checks performed: XML parsed. Not loaded in Odoo here.
+- Action required from the user: update the module (-u rlq_attack_report). Then check the order of the top menus on PROD; the sub-menus of RLQ in Sondage and Événements are a separate change (rlq_survey_report, after this PR is merged).
+
 ### 18.0.1.2.0 - Settings > RLQ > Attack report (hourly): the hourly reports in the same viewer
 
 - Reason for the request: the hourly reports of attack-daily-report.py (one file per hour, a table of 24 hours) are used to validate the figures; they must be visible in Odoo too, in the same menu as the daily report.
