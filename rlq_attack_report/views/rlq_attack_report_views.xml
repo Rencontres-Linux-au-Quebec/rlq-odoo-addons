@@ -37,11 +37,17 @@
         <field name="target">current</field>
     </record>
 
-    <menuitem id="menu_rlq_settings_root"
+    <!-- 18.0.1.3.0: a top menu RLQ, left of Paramètres. Its sub-menu Sécurité keeps the id of the former RLQ sub-menu of Paramètres. -->
+    <menuitem id="menu_rlq_root"
               name="RLQ"
-              parent="base.menu_administration"
               groups="base.group_system"
-              sequence="95"/>
+              sequence="90"/>
+
+    <menuitem id="menu_rlq_settings_root"
+              name="Sécurité"
+              parent="menu_rlq_root"
+              groups="base.group_system"
+              sequence="10"/>
 
     <menuitem id="menu_rlq_attack_report_viewer"
               name="Attack report"
