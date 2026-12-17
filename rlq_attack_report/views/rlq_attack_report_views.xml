@@ -71,4 +71,9 @@
               action="action_rlq_attack_report_viewer_hourly"
               groups="base.group_system"
               sequence="20"/>
+
+    <!-- 18.0.1.4.0: clicking the top menu RLQ opens the hourly report by default (latest page of the folder hourly). -->
+    <record id="menu_rlq_root" model="ir.ui.menu">
+        <field name="action" ref="action_rlq_attack_report_viewer_hourly"/>
+    </record>
 </odoo>

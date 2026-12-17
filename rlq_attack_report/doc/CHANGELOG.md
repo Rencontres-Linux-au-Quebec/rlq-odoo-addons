@@ -2,6 +2,15 @@
 
 ## rlq_attack_report
 
+### 18.0.1.4.0 - Top menu RLQ opens the hourly report
+
+- Reason for the request: the top menu RLQ had no action. Clicking it did nothing, and the hourly report was one level lower under Sécurité.
+- Changes: views/rlq_attack_report_views.xml: a record on menu_rlq_root sets its action to action_rlq_attack_report_viewer_hourly. It is at the end of the file, because the action is declared after the menu. The sub-menus are unchanged. README: a line on the new behaviour.
+- Bugs fixed: none.
+- Safeguards and edge cases: with an empty or unreadable hourly folder, the page shows the same message as the hourly menu (no report, or the group to set). The Sécurité sub-menus still work.
+- Checks performed: XML parsed. Not loaded in Odoo here.
+- Action required from the user: update the module (-u rlq_attack_report). The hourly folder must be readable by Odoo (nginx-hardening.sh --update, see attack-daily-report).
+
 ### 18.0.1.3.0 - Top menu RLQ: Sécurité holds the attack reports
 
 - Reason for the request: the attack reports were under Paramètres > RLQ. They must be in a top menu RLQ, at the same level as Paramètres, with a sub-menu Sécurité.
