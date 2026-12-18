@@ -5,13 +5,18 @@
 """Settings > RLQ > Attack report: pick a report file of the folder, the page is shown below (latest by default)."""
 from markupsafe import Markup
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 from ..reports import FOLDER_DEFAULT, FOLDER_PARAMETER, folder_of, list_reports
 
 
 def report_folder(env):
     return env["ir.config_parameter"].sudo().get_param(FOLDER_PARAMETER, FOLDER_DEFAULT) or FOLDER_DEFAULT
+
+
+# 18.0.1.5.0: documentation of the reports, opened from the viewer (outside the frame: GitHub refuses to be shown in a frame).
+DOC_URL = "https://github.com/Rencontres-Linux-au-Quebec/rlq-admin-tools/blob/main/doc/fr/33-attack-daily-report.md"
 
 
 def is_hourly(env):
@@ -41,6 +46,21 @@ class RlqAttackReportViewer(models.TransientModel):
     folder = fields.Char(string="Folder", compute="_compute_report")
     frame = fields.Html(compute="_compute_report", sanitize=False)
 
+    def _report_url(self, download=False):
+        url = f"/rlq_attack_report/{'hourly' if is_hourly(self.env) else 'file'}/{self.report_name}"
+        return url + ("?download=1" if download else "")
+
+    def action_download_report(self):
+        """18.0.1.5.0: saves the report file (HTML) on the computer of the user. Outside the sandboxed frame: the frame cannot download."""
+        self.ensure_one()
+        if not self.report_name:
+            raise UserError(_("Choose a report first."))
+        return {"type": "ir.actions.act_url", "url": self._report_url(download=True), "target": "self"}
+
+    def action_open_documentation(self):
+        """18.0.1.5.0: the documentation on GitHub, in a new tab (outside the frame)."""
+        return {"type": "ir.actions.act_url", "url": DOC_URL, "target": "new"}
+
     @api.depends("report_name")
     def _compute_report(self):
         folder = report_folder(self.env)
@@ -58,7 +78,7 @@ class RlqAttackReportViewer(models.TransientModel):
             viewer.folder = folder_of(folder, hourly)
             if info:
                 # Served by the controller with a Content-Security-Policy sandbox: the script of the page cannot reach Odoo.
-                url = f"/rlq_attack_report/{'hourly' if hourly else 'file'}/{info['name']}"
+                url = viewer._report_url()
                 viewer.frame = Markup('<iframe src="%s" title="Attack report" sandbox="allow-scripts" '
                                       'style="width:100%%;height:80vh;border:1px solid #ccc;border-radius:4px;background:#fff"></iframe>') % url
             elif problem == "unreadable":

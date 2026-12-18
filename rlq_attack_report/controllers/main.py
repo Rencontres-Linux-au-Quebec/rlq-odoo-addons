@@ -18,15 +18,15 @@ CSP = ("sandbox allow-scripts; default-src 'none'; style-src 'unsafe-inline'; sc
 class RlqAttackReportController(http.Controller):
 
     @http.route("/rlq_attack_report/file/<string:name>", type="http", auth="user", methods=["GET"])
-    def report_file(self, name, **_kw):
-        return self._serve(name, hourly=False)
+    def report_file(self, name, download=None, **_kw):
+        return self._serve(name, hourly=False, download=bool(download))
 
     @http.route("/rlq_attack_report/hourly/<string:name>", type="http", auth="user", methods=["GET"])
-    def report_hourly_file(self, name, **_kw):
+    def report_hourly_file(self, name, download=None, **_kw):
         # 18.0.1.2.0: the hourly reports of the subfolder "hourly", same rules and same sandbox.
-        return self._serve(name, hourly=True)
+        return self._serve(name, hourly=True, download=bool(download))
 
-    def _serve(self, name, hourly):
+    def _serve(self, name, hourly, download=False):
         if not request.env.user.has_group("base.group_system"):
             return request.not_found()
         path = report_path(report_folder(request.env), name, hourly)
@@ -37,10 +37,14 @@ class RlqAttackReportController(http.Controller):
                 body = f.read()
         except OSError:
             return request.not_found()
-        return request.make_response(body, headers=[
+        headers = [
             ("Content-Type", "text/html; charset=utf-8"),
             ("Content-Security-Policy", CSP),
             ("X-Content-Type-Options", "nosniff"),
             ("Referrer-Policy", "no-referrer"),
             ("Cache-Control", "no-store"),
-        ])
+        ]
+        if download:
+            # 18.0.1.5.0: the button of the viewer saves the file; the name is one of the names of the folder (report_path).
+            headers.append(("Content-Disposition", f'attachment; filename="{name}"'))
+        return request.make_response(body, headers=headers)

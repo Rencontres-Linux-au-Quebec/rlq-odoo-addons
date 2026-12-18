@@ -2,6 +2,15 @@
 
 ## rlq_attack_report
 
+### 18.0.1.5.0 - Save the HTML report and the documentation: buttons outside the frame
+
+- Reason for the request: in the viewer, the report is shown in a sandboxed frame. The link to the documentation on GitHub failed there ("github.com refuses the connection"), and the download of the page did not work from the frame.
+- Changes: models/rlq_attack_report_viewer.py: action_download_report (the report file, as an attachment) and action_open_documentation (the documentation, in a new tab), DOC_URL; _report_url() for the frame and the download. views/rlq_attack_report_views.xml: two buttons in the header of the form, outside the frame. controllers/main.py: ?download=1 adds Content-Disposition: attachment, the name is the name of the folder (already checked). i18n/fr.po: three new strings. tests/test_attack_report.py: test_buttons_outside_the_frame. Manifest 18.0.1.5.0.
+- Bugs fixed: symptom: the documentation link shows "github.com refuses the connection" in the viewer. Diagnosis: the link of the page was in the frame, and GitHub refuses to be shown in a frame. Fix: the link is an action of the viewer, opened in a new tab. Symptom: the download did nothing. Diagnosis: the sandbox of the frame does not allow downloads. Fix: the download is a button of the viewer.
+- Safeguards and edge cases: the download and the frame use the same file name check (report_path). Without a report, the button explains that one must be chosen. The hourly viewer downloads the hourly file.
+- Checks performed: Python files compiled; XML parsed. Not run in Odoo here: test_attack_report.py not run.
+- Action required from the user: update the module (-u rlq_attack_report) on DEV, then PROD. Regenerate the reports with attack-daily-report.py 0.23 or later to see the period with its number of days.
+
 ### 18.0.1.4.0 - Top menu RLQ opens the hourly report
 
 - Reason for the request: the top menu RLQ had no action. Clicking it did nothing, and the hourly report was one level lower under Sécurité.

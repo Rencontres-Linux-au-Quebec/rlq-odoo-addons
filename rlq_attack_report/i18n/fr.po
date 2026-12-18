@@ -73,3 +73,19 @@ msgstr "Visionneuse du rapport d'attaques"
 #: model:ir.ui.menu,name:rlq_attack_report.menu_rlq_attack_report_viewer_hourly
 msgid "Attack report (hourly)"
 msgstr "Rapport d'attaques (horaire)"
+
+#. module: rlq_attack_report
+#: model_terms:ir.ui.view,arch_db:rlq_attack_report.view_rlq_attack_report_viewer_form
+msgid "Save the HTML report"
+msgstr "Sauvegarder le rapport HTML"
+
+#. module: rlq_attack_report
+#: model_terms:ir.ui.view,arch_db:rlq_attack_report.view_rlq_attack_report_viewer_form
+msgid "Documentation"
+msgstr "Documentation"
+
+#. module: rlq_attack_report
+#. odoo-python
+#: code:addons/rlq_attack_report/models/rlq_attack_report_viewer.py:0
+msgid "Choose a report first."
+msgstr "Choisir d'abord un rapport."

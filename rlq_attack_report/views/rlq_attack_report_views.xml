@@ -9,6 +9,10 @@
         <field name="model">rlq.attack.report.viewer</field>
         <field name="arch" type="xml">
             <form string="Attack report" create="0" delete="0">
+                <header>
+                    <button name="action_download_report" type="object" string="Save the HTML report" class="btn-primary"/>
+                    <button name="action_open_documentation" type="object" string="Documentation" class="btn-secondary"/>
+                </header>
                 <sheet>
                     <group>
                         <group>
