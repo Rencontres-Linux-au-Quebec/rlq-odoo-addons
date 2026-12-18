@@ -7,6 +7,7 @@ import os
 import shutil
 import tempfile
 
+from odoo.exceptions import UserError
 from odoo.tests.common import HttpCase, TransactionCase, new_test_user, tagged
 
 PAGE = "<!DOCTYPE html><html><head></head><body><h1>Attack report</h1><script>document.title='x'</script></body></html>"
@@ -43,6 +44,17 @@ class TestViewer(TransactionCase):
         viewer = self.env["rlq.attack.report.viewer"].create({})
         self.assertFalse(viewer.report_name)
         self.assertIn("attack-daily-report.py --html-odoo", viewer.frame)
+
+    def test_buttons_outside_the_frame(self):
+        """18.0.1.5.0: the download and the documentation are actions of the viewer, not links in the sandboxed frame."""
+        viewer = self.env["rlq.attack.report.viewer"].create({})
+        action = viewer.action_download_report()
+        self.assertEqual(action["url"], "/rlq_attack_report/file/2026-12-14_160512_odoo18.html?download=1")
+        self.assertEqual(viewer.action_open_documentation()["target"], "new")
+        self.assertIn("doc/fr/33-attack-daily-report.md", viewer.action_open_documentation()["url"])
+        empty = self.env["rlq.attack.report.viewer"].create({"report_name": False})
+        with self.assertRaises(UserError):
+            empty.action_download_report()
 
 
 @tagged("post_install", "-at_install")
