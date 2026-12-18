@@ -39,6 +39,17 @@ class TestViewer(TransactionCase):
         viewer = self.env["rlq.attack.report.viewer"].create({"report_name": "2026-12-13_101500_odoo18.html"})
         self.assertEqual(viewer.generated, "2026-12-13 10:15:00")
 
+    def test_hourly_default_and_kind_from_the_name(self):
+        """18.0.1.6.0: the hourly menu picks an hourly file by default; the frame and the download follow the kind of the file."""
+        hourly = os.path.join(self.folder, "hourly")
+        os.makedirs(hourly)
+        with open(os.path.join(hourly, "rapport-20261217_21.html"), "w", encoding="utf-8") as f:
+            f.write(PAGE)
+        viewer = self.env["rlq.attack.report.viewer"].with_context(rlq_report_kind="hourly").create({})
+        self.assertEqual(viewer.report_name, "rapport-20261217_21.html")
+        self.assertIn("/rlq_attack_report/hourly/rapport-20261217_21.html", viewer.frame)
+        self.assertEqual(viewer.action_download_report()["url"], "/rlq_attack_report/hourly/rapport-20261217_21.html?download=1")
+
     def test_empty_folder_explained(self):
         self.env["ir.config_parameter"].sudo().set_param("rlq_attack_report.folder", os.path.join(self.folder, "absent"))
         viewer = self.env["rlq.attack.report.viewer"].create({})

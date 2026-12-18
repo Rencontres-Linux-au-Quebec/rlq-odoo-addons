@@ -8,7 +8,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
-from ..reports import FOLDER_DEFAULT, FOLDER_PARAMETER, folder_of, list_reports
+from ..reports import FOLDER_DEFAULT, FOLDER_PARAMETER, HOURLY_NAME_RE, folder_of, list_reports
 
 
 def report_folder(env):
@@ -17,6 +17,11 @@ def report_folder(env):
 
 # 18.0.1.5.0: documentation of the reports, opened from the viewer (outside the frame: GitHub refuses to be shown in a frame).
 DOC_URL = "https://github.com/Rencontres-Linux-au-Quebec/rlq-admin-tools/blob/main/doc/fr/33-attack-daily-report.md"
+
+
+def is_hourly_name(name):
+    """18.0.1.6.0: the kind of a report comes from its name (hourly: rapport-AAAAMMJJ_HH.html), not from the context of the call."""
+    return bool(HOURLY_NAME_RE.match(name or ""))
 
 
 def is_hourly(env):
@@ -29,8 +34,17 @@ class RlqAttackReportViewer(models.TransientModel):
     _description = "Attack report viewer"
 
     def _report_selection(self):
-        reports, _problem = list_reports(report_folder(self.env), is_hourly(self.env))
-        return [(r["name"], f"{r['generated']} - {r['host']}" + (f" ({r['period']})" if r["period"] else "")) for r in reports]
+        # 18.0.1.6.0: both kinds are offered, whatever the context: the selection is computed without the context of the action
+        # (hourly menu), so a context-only list could not hold the file chosen by default. The context only orders the list.
+        folder = report_folder(self.env)
+        kinds = (True, False) if is_hourly(self.env) else (False, True)
+        options = []
+        for hourly in kinds:
+            reports, _problem = list_reports(folder, hourly)
+            label = "Horaire" if hourly else "Quotidien"
+            options += [(r["name"], f"{label} : {r['generated']} - {r['host']}" + (f" ({r['period']})" if r["period"] else ""))
+                        for r in reports]
+        return options
 
     def _default_report(self):
         reports, _problem = list_reports(report_folder(self.env), is_hourly(self.env))
@@ -47,7 +61,7 @@ class RlqAttackReportViewer(models.TransientModel):
     frame = fields.Html(compute="_compute_report", sanitize=False)
 
     def _report_url(self, download=False):
-        url = f"/rlq_attack_report/{'hourly' if is_hourly(self.env) else 'file'}/{self.report_name}"
+        url = f"/rlq_attack_report/{'hourly' if is_hourly_name(self.report_name) else 'file'}/{self.report_name}"
         return url + ("?download=1" if download else "")
 
     def action_download_report(self):
@@ -66,7 +80,10 @@ class RlqAttackReportViewer(models.TransientModel):
         folder = report_folder(self.env)
         hourly = is_hourly(self.env)
         reports, problem = list_reports(folder, hourly)
-        by_name = {r["name"]: r for r in reports}
+        by_name = {}
+        for kind in (False, True):                       # 18.0.1.6.0: the chosen file is found whatever its kind
+            for r in list_reports(folder, kind)[0]:
+                by_name[r["name"]] = r
         for viewer in self:
             info = by_name.get(viewer.report_name) or {}
             viewer.generated = info.get("generated", "")

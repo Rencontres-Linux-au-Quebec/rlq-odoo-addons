@@ -2,6 +2,15 @@
 
 ## rlq_attack_report
 
+### 18.0.1.6.0 - Hourly menu: the hourly reports are selectable and shown by default
+
+- Reason for the request: opening the hourly report (top menu RLQ) showed "No hourly report yet", the counter showed the 62 hourly files, and the list of files offered the daily reports.
+- Changes: models/rlq_attack_report_viewer.py: the list offers the hourly and the daily files (label "Horaire" or "Quotidien"), the context only orders it; is_hourly_name(): the kind of the chosen file comes from its name (HOURLY_NAME_RE). The frame, the download and the file lookup follow the kind of the file. tests/test_attack_report.py: test_hourly_default_and_kind_from_the_name. Manifest 18.0.1.6.0.
+- Bugs fixed: symptom: the hourly page says there is no hourly report, while the hourly folder has files; the list shows the daily files. Diagnosis: the list of files was computed without the context of the hourly action, so the default file (a daily one) was not in the list of the hourly kind; the frame then looked for it among the hourly files and found nothing. Fix: the list holds both kinds and the file determines its kind.
+- Safeguards and edge cases: the names are still checked by report_path (the daily or the hourly pattern, the folder of the kind). An unknown name shows the message of the kind of the context.
+- Checks performed: Python files compiled. Not run in Odoo here: test_attack_report.py not run.
+- Action required from the user: update the module (-u rlq_attack_report) on DEV, then PROD.
+
 ### 18.0.1.5.0 - Save the HTML report and the documentation: buttons outside the frame
 
 - Reason for the request: in the viewer, the report is shown in a sandboxed frame. The link to the documentation on GitHub failed there ("github.com refuses the connection"), and the download of the page did not work from the frame.
