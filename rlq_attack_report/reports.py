@@ -11,10 +11,12 @@ import re
 
 FOLDER_PARAMETER = "rlq_attack_report.folder"
 FOLDER_DEFAULT = "/var/lib/attack-daily-report"
-NAME_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})(\d{2})_([A-Za-z0-9][A-Za-z0-9.-]{0,62})\.html$")
+# 18.0.1.7.0: NetworkAttacks-HOST-AAAAMM.html (daily page, one file per month) and, in the subfolder hourly,
+# NetworkAttacks-HOST-AAAAMMJJ.html (one file per day, rewritten every hour). Written by attack-daily-report.py 0.24 or later.
+NAME_RE = re.compile(r"^NetworkAttacks-([A-Za-z0-9][A-Za-z0-9.-]{0,62})-(\d{4})(\d{2})\.html$")
 # 18.0.1.2.0: the hourly reports (attack-daily-report.py --hourly-enable) are written by the timer in the subfolder "hourly".
 HOURLY_SUBDIR = "hourly"
-HOURLY_NAME_RE = re.compile(r"^rapport-(\d{4})(\d{2})(\d{2})_(\d{2})\.html$")
+HOURLY_NAME_RE = re.compile(r"^NetworkAttacks-([A-Za-z0-9][A-Za-z0-9.-]{0,62})-(\d{4})(\d{2})(\d{2})\.html$")
 META_RE = re.compile(r'<meta name="rlq-attack-report" content="([^"]*)"')
 HEAD_BYTES = 4096          # the <meta> is in the first kilobytes of the page
 MAX_BYTES = 20 * 1024 * 1024
@@ -27,13 +29,13 @@ def describe(folder, name, hourly=False):
         m = HOURLY_NAME_RE.match(name or "")
         if not m:
             return None
-        info = {"name": name, "generated": f"{m.group(1)}-{m.group(2)}-{m.group(3)} {m.group(4)}:00:00", "host": "",
+        info = {"name": name, "generated": f"{m.group(2)}-{m.group(3)}-{m.group(4)} 00:00", "host": m.group(1),
                 "size": 0, "period": "", "abnormal": 0, "days": 0, "version": ""}
     else:
         m = NAME_RE.match(name or "")
         if not m:
             return None
-        info = {"name": name, "generated": f"{m.group(1)} {m.group(2)}:{m.group(3)}:{m.group(4)}", "host": m.group(5),
+        info = {"name": name, "generated": f"{m.group(2)}-{m.group(3)}", "host": m.group(1),
                 "size": 0, "period": "", "abnormal": 0, "days": 0, "version": ""}
     path = os.path.join(folder, name)
     try:
@@ -43,9 +45,9 @@ def describe(folder, name, hourly=False):
         meta = META_RE.search(head)
         if meta:
             data = json.loads(html.unescape(meta.group(1)))
-            info.update({key: data[key] for key in ("period", "abnormal", "days", "version") if key in data})
-            if hourly and data.get("host"):
-                info["host"] = data["host"]
+            info.update({key: data[key] for key in ("period", "abnormal", "days", "version", "host") if key in data})
+            if data.get("generated"):                       # 0.24: the minute of generation, from the page (more precise than the name)
+                info["generated"] = str(data["generated"])[:16].replace("T", " ")
     except (OSError, ValueError):
         pass
     return info

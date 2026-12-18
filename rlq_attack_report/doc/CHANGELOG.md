@@ -2,6 +2,15 @@
 
 ## rlq_attack_report
 
+### 18.0.1.7.0 - Names NetworkAttacks: one file per day (hourly) and per month (daily); last page displayed by default
+
+- Reason for the request: attack-daily-report.py 0.24 writes fewer files: NetworkAttacks-HOST-AAAAMM.html (daily, one per month, root folder) and NetworkAttacks-HOST-AAAAMMJJ.html (hourly, one per day, subfolder hourly). The viewer must read these names. The first page shown must be the last one displayed by the user, else the latest daily report.
+- Changes: reports.py: NAME_RE and HOURLY_NAME_RE for the new names (the old names are no longer listed); describe(): the date and the server from the page (minute of generation, "AAAA-MM-JJ HH:MM"), else from the name. models/rlq_attack_report_viewer.py: _default_report() takes the last report displayed by the user (ir.config_parameter rlq_attack_report.last_report.UID, saved at create and write), else the latest daily report; last_report_key(). tests/test_reports.py rewritten (6 tests, outside Odoo); tests/test_attack_report.py: new names, test_last_displayed_report_is_the_default. README: names. Manifest 18.0.1.7.0.
+- Bugs fixed: none.
+- Safeguards and edge cases: a name that is not of the new form is refused (report_path, list). The saved parameter is per user (a user sees his own last page). A deleted last page falls back to the latest daily report.
+- Checks performed: tests/test_reports.py outside Odoo: 6 tests OK. Python files compiled. Not run in Odoo here: test_attack_report.py not run.
+- Action required from the user: update the module (-u rlq_attack_report) on DEV, then PROD. Run attack-daily-report.py 0.24 or later (--hourly-enable and --daily-enable as root) so the new names are written.
+
 ### 18.0.1.6.0 - Hourly menu: the hourly reports are selectable and shown by default
 
 - Reason for the request: opening the hourly report (top menu RLQ) showed "No hourly report yet", the counter showed the 62 hourly files, and the list of files offered the daily reports.
