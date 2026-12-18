@@ -8,7 +8,7 @@ nginx, application), the attacks, the abnormal values in color and the recommend
 
 - **Settings > RLQ > Attack report** (administrators): date and time of generation, server, period, number of abnormal values, and a
   list to pick the report to show (the latest by default). The page is shown below.
-- The reports are files of `/var/lib/attack-daily-report/` (`YYYY-MM-DD_HHMMSS_server.html`), written by `attack-daily-report.py`
+- The reports are files of `/var/lib/attack-daily-report/` (`NetworkAttacks-server-AAAAMM.html`, one per month), written by `attack-daily-report.py`
   run as root in the container of Odoo. The folder belongs to root with the group of the account that runs Odoo (750, files 640):
   Odoo reads them and cannot change them. **No login, no API key, nothing stored in the database.**
 - `attack-daily-report.py` keeps the last 60 reports of each server (`ODOO_HTML_KEEP`). Other folder: system parameter
@@ -31,8 +31,8 @@ Affiche dans Odoo les rapports HTML d'`attack-daily-report.py --html-odoo` (rlq-
 
 - **RLQ > Sécurité > Rapport d'attaques** (administrateurs) : date et heure de génération, serveur, période, nombre de valeurs
   anormales, et une liste pour choisir le rapport à afficher (le plus récent par défaut). La page s'affiche en dessous.
-- **RLQ > Sécurité > Rapport d'attaques (horaire)** (le menu RLQ ouvre directement le dernier rapport horaire) : même affichage pour les rapports horaires de `/var/lib/attack-daily-report/hourly/` (`rapport-AAAAMMJJ_HH.html`), écrits chaque heure par le minuteur `attack-daily-report.py --hourly-enable` (root, rlq-admin-tools).
-- Les rapports sont des fichiers de `/var/lib/attack-daily-report/` (`AAAA-MM-JJ_HHMMSS_serveur.html`), écrits par
+- **RLQ > Sécurité > Rapport d'attaques (horaire)** (le menu RLQ ouvre directement le dernier rapport horaire) : même affichage pour les rapports horaires de `/var/lib/attack-daily-report/hourly/` (`NetworkAttacks-serveur-AAAAMMJJ.html`, un par jour, réécrit chaque heure), par le minuteur `attack-daily-report.py --hourly-enable` (root, rlq-admin-tools).
+- Les rapports sont des fichiers de `/var/lib/attack-daily-report/` (`NetworkAttacks-serveur-AAAAMM.html`, un par mois), écrits par
   `attack-daily-report.py` lancé en root dans le conteneur d'Odoo. Le dossier appartient à root avec le groupe du compte qui fait tourner
   Odoo (750, fichiers 640) : Odoo les lit et ne peut pas les changer. **Ni identifiant, ni clé d'API, rien dans la base de données.**
 - `attack-daily-report.py` garde les 60 derniers rapports de chaque serveur (`ODOO_HTML_KEEP`). Autre dossier : paramètre système

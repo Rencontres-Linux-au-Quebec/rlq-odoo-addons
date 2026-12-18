@@ -20,8 +20,13 @@ DOC_URL = "https://github.com/Rencontres-Linux-au-Quebec/rlq-admin-tools/blob/ma
 
 
 def is_hourly_name(name):
-    """18.0.1.6.0: the kind of a report comes from its name (hourly: rapport-AAAAMMJJ_HH.html), not from the context of the call."""
+    """18.0.1.6.0: the kind of a report comes from its name (hourly: NetworkAttacks-HOST-AAAAMMJJ.html), not from the context of the call."""
     return bool(HOURLY_NAME_RE.match(name or ""))
+
+
+def last_report_key(env):
+    """18.0.1.7.0: the parameter that keeps the last report displayed by the user (one per user)."""
+    return f"rlq_attack_report.last_report.{env.uid}"
 
 
 def is_hourly(env):
@@ -47,8 +52,32 @@ class RlqAttackReportViewer(models.TransientModel):
         return options
 
     def _default_report(self):
-        reports, _problem = list_reports(report_folder(self.env), is_hourly(self.env))
-        return reports[0]["name"] if reports else False
+        """18.0.1.7.0: the last page displayed by this user; the first time, the latest daily report."""
+        folder = report_folder(self.env)
+        names = {r["name"] for kind in (False, True) for r in list_reports(folder, kind)[0]}
+        last = self.env["ir.config_parameter"].sudo().get_param(last_report_key(self.env))
+        if last in names:
+            return last
+        dailies, _problem = list_reports(folder, False)
+        return dailies[0]["name"] if dailies else False
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        for record in records:
+            record._remember_last_report()
+        return records
+
+    def write(self, vals):
+        result = super().write(vals)
+        if "report_name" in vals:
+            for record in self:
+                record._remember_last_report()
+        return result
+
+    def _remember_last_report(self):
+        if self.report_name:
+            self.env["ir.config_parameter"].sudo().set_param(last_report_key(self.env), self.report_name)
 
     report_name = fields.Selection(selection="_report_selection", string="Report", default=_default_report)
     generated = fields.Char(string="Generated on", compute="_compute_report")
