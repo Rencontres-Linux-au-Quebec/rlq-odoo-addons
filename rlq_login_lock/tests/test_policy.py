@@ -46,6 +46,11 @@ class TestPolicy(unittest.TestCase):
         self.assertEqual(failures, 1)
         self.assertEqual(first, NOW + datetime.timedelta(minutes=16))
 
+    def test_empty_date_of_odoo_is_false(self):
+        """18.0.1.6.0: an empty Datetime field of Odoo is False, not None: first failure of a new record, or after a success or an unlock."""
+        for empty in (False, None):
+            self.assertEqual(policy.after_failure(0, empty, NOW, policy.PORTAL_UNKNOWN_IP), (1, NOW, None))
+
     def test_unknown_address_same_rule_for_every_login(self):
         internal, other = policy.profile(True, False), policy.profile(False, False)
         self.assertEqual((internal["threshold"], internal["lock"]), (other["threshold"], other["lock"]))

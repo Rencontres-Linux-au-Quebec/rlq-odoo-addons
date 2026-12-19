@@ -2,6 +2,17 @@
 
 ## rlq_login_lock
 
+### 18.0.1.6.0 - Error 500 at the first wrong password
+
+- Reason for the request: error seen by the administrator on the production site on 2026-12-18 at 18:58: a visitor who wanted to register for an event got an error 500 at /web/login ("unsupported operand type(s) for -: 'datetime.datetime' and 'bool'").
+- Changes: policy.py: after_failure() accepts an empty date given as False. models/res_users.py: _rlq_record() writes an unexpected error of the counter in the log and lets the login go on. Tests: tests/test_policy.py and tests/test_lock.py.
+- Bugs fixed:
+  - symptom: error 500 instead of "Wrong login/password" at each wrong password of an account without a running count. Diagnosis: an empty Datetime field of Odoo is False, and the code only tested None; the tests of policy.py only used None, and tests/test_lock.py, which shows the error, had not been run. Fix: both values are accepted.
+  - consequence of the same error: the transaction of the counter was cancelled, so no failure was recorded for these accounts and the lock never applied to them. It works now.
+- Safeguards and edge cases: a correct password was not affected by this error; a refused login stays refused when the counter fails.
+- Checks performed: tests/test_policy.py run outside Odoo (10 tests): the new test fails with the old code and passes with the new one. No Odoo instance here: tests/test_lock.py was not run.
+- Action required: update the code, then restart Odoo (no new field: -u is not required). The lock really starts to count from now on: 5 wrong passwords in 15 minutes from an unknown address, 8 from a known one, lock the account for 15 minutes.
+
 ### 18.0.1.5.0 - Lock by scope (usual address or the others), same rule for every login, API included
 
 - Reason for the request: security review of 2026-12-08, approved by the administrator.

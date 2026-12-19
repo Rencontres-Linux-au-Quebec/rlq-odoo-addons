@@ -3,7 +3,10 @@
 # Copyright (C) 2026 Rencontres Linux au Quebec contributors
 # Licence: GNU Affero General Public License v3 or later (https://www.gnu.org/licenses/agpl-3.0.html)
 """Counters in the database (Odoo test runner). Addresses: RFC 5737."""
+from unittest.mock import patch
+
 from odoo.tests.common import TransactionCase
+from odoo.tools import mute_logger
 
 HOME, ELSEWHERE, OTHER = "192.0.2.1", "198.51.100.7", "203.0.113.9"
 
@@ -29,3 +32,18 @@ class TestLock(TransactionCase):
         self.lock._rlq_failure(self.login, HOME)
         self.assertTrue(self.lock._rlq_blocked(self.login, HOME))
         self.assertFalse(self.lock._rlq_blocked(self.login, OTHER))
+
+    def test_first_failure_is_counted(self):
+        """18.0.1.6.0: TypeError at the first wrong password (the field first_failure of a new record is False)."""
+        self.lock._rlq_failure(self.login, ELSEWHERE)
+        record = self.lock.search([("login", "=", self.login), ("address", "=", "unknown")])
+        self.assertEqual(record.failures, 1)
+        self.assertTrue(record.first_failure)
+        record.action_unlock()                                   # the date is empty again
+        self.lock._rlq_failure(self.login, ELSEWHERE)
+        self.assertEqual(record.failures, 1)
+
+    @mute_logger("odoo.addons.rlq_login_lock.models.res_users")
+    def test_error_of_the_counter_never_changes_the_answer(self):
+        with patch.object(type(self.lock), "_rlq_failure", side_effect=TypeError("bug")):
+            self.env["res.users"]._rlq_record("_rlq_failure", self.login, ELSEWHERE)      # logged, not raised

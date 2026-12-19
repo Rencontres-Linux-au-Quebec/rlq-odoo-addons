@@ -61,10 +61,10 @@ def is_locked(locked_until, now):
 def after_failure(failures, first_failure, now, rule):
     """Counts one wrong password. Returns (failures, first_failure, locked_until).
 
-    The counter restarts when the first failure of the window is older than WINDOW.
+    The counter restarts when the first failure of the window is older than WINDOW, or not known (None, or False: an empty Odoo field).
     At the threshold the counter is reset and locked_until is returned; otherwise locked_until is None.
     """
-    if first_failure is None or now - first_failure > WINDOW:
+    if not first_failure or now - first_failure > WINDOW:
         failures, first_failure = 0, now
     failures += 1
     if failures >= rule["threshold"]:
