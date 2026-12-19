@@ -73,4 +73,7 @@ class ResUsers(models.Model):
                 return
             except psycopg2.Error as error:
                 last = error
+            except Exception:             # 18.0.1.6.0: an error of this module must never replace "wrong password" by an error 500
+                _logger.exception("rlq_login_lock: %s failed for %s from %s", method, login, ip)
+                return
         _logger.error("rlq_login_lock: %s not written for %s from %s: %s", method, login, ip, last)
