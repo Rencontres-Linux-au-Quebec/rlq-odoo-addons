@@ -9,7 +9,7 @@ from odoo import http
 from odoo.http import request
 
 from ..models.rlq_update_report_viewer import report_folder
-from ..reports import describe, report_path
+from ..reports import describe, kind_of, report_path
 
 # sandbox without allow-same-origin: the page cannot reach Odoo (opaque origin). allow-popups: its links (NVD, GitHub) open in a new tab,
 # outside the sandbox. Nothing is loaded from elsewhere.
@@ -28,7 +28,8 @@ class RlqUpdateReportController(http.Controller):
     def report_file(self, name, download=None, **_kw):
         if not request.env.user.has_group("base.group_system"):
             return request.not_found()
-        path = report_path(report_folder(request.env), name)
+        kind = kind_of(name)
+        path = report_path(report_folder(request.env, kind), name) if kind else None
         if not path:
             return request.not_found()
         protected = describe(*os.path.split(path))["protected"]

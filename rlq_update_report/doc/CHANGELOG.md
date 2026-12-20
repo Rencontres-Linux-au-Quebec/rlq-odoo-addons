@@ -2,6 +2,15 @@
 
 ## rlq_update_report
 
+### 18.0.1.2.0 - Menu RLQ > Log summary, pages of collect-all-advise.sh
+
+- Reason for the request: show in the menu RLQ > Sommaire des logs the HTML summary of the logs collected on the Proxmox host, with the same password as pve-security-audit.py --html-odoo-password.
+- Changes: reports.py: KINDS (folder parameter, default folder and file names of each kind), kind_of(), list_reports(folder, kind). models/rlq_log_summary_viewer.py (new): the viewer of the updates, for the kind "logs". controllers/main.py: the folder follows the name of the file. views/rlq_log_summary_views.xml (form, action, menu right of Update), access rule, i18n/fr.po, README, tests.
+- Bugs fixed: none.
+- Safeguards and edge cases: administrators only; a file of one kind is never listed nor served from the folder of the other; both menus use /rlq_update_report/file/, so the password typed once opens the reports of both, in memory only.
+- Checks performed: tests/test_reports.py outside Odoo: 6 tests OK; XML, CSV and fr.po parsed. Not run in Odoo here: test_update_report.py not run.
+- Action required from the user: update the module (DEV, then PROD), then run collect-all-advise.sh 1.45 or later with --html-odoo-lxc N on the Proxmox host.
+
 ### 18.0.1.1.0 - Encrypted reports: password asked once
 
 - Reason for the request: the reports list the vulnerabilities of the servers; a password must be asked the first time, as for the survey reports with sensitive data.
