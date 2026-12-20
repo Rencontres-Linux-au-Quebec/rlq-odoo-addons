@@ -51,6 +51,14 @@ class TestReports(unittest.TestCase):
             info = reports.list_reports(self.folder)[0][0]
             self.assertEqual((info["verdict"], info["score"], info["host"]), ("", None, "pve"), content)
 
+    def test_kinds_are_kept_apart(self):
+        logs = "collect-all-advise-pve-20261220-070000.html"
+        self.write(LATEST)
+        self.write(logs, '<meta name="rlq-update-report" content="{&quot;protected&quot;: true}">')
+        self.assertEqual([r["name"] for r in reports.list_reports(self.folder)[0]], [LATEST])
+        self.assertEqual([(r["name"], r["protected"]) for r in reports.list_reports(self.folder, "logs")[0]], [(logs, True)])
+        self.assertEqual([reports.kind_of(n) for n in (LATEST, logs, "collect-all-advise-x.html", None)], ["update", "logs", None, None])
+
     def test_missing_folder(self):
         self.assertEqual(reports.list_reports(os.path.join(self.folder, "absent")), ([], "missing"))
 

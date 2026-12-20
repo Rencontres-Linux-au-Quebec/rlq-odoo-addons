@@ -58,6 +58,21 @@ class TestViewer(TransactionCase):
         with self.assertRaises(UserError):
             viewer.action_download_report()
 
+    def test_log_summary_has_its_own_folder(self):
+        name = "collect-all-advise-pve-20261220-070000.html"
+        logs = tempfile.mkdtemp(prefix="test-rlq-log-summary-")
+        self.addCleanup(shutil.rmtree, logs, ignore_errors=True)
+        with open(os.path.join(logs, name), "w", encoding="utf-8") as f:
+            f.write(PROTECTED)
+        self.env["ir.config_parameter"].sudo().set_param("rlq_update_report.logs_folder", logs)
+        viewer = self.env["rlq.log.summary.viewer"].create({})
+        self.assertEqual((viewer.report_name, viewer.count, viewer.folder), (name, 1, logs))
+        self.assertIn("/rlq_update_report/file/" + name, viewer.frame)
+        self.assertIn("28-collect-all-advise.md", viewer.action_open_documentation()["url"])
+        self.assertEqual(self.env["rlq.update.report.viewer"].create({}).report_name, LATEST)
+        menu = self.env.ref("rlq_update_report.menu_rlq_log_summary_viewer")
+        self.assertEqual((menu.parent_id, menu.groups_id), (self.env.ref("rlq_attack_report.menu_rlq_root"), self.env.ref("base.group_system")))
+
     def test_menu_under_rlq(self):
         menu = self.env.ref("rlq_update_report.menu_rlq_update_report_viewer")
         self.assertEqual(menu.parent_id, self.env.ref("rlq_attack_report.menu_rlq_root"))

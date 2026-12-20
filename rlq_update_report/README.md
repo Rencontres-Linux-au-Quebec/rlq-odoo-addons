@@ -18,11 +18,16 @@ the security score of the Proxmox host, of its LXC containers and of its virtual
   first report is opened, then kept in memory until the tab is reloaded or closed. Odoo has neither the report in clear nor the password;
   the verdict, the score and the numbers of machines are therefore in the report only.
 
+- **RLQ > Log summary** (administrators): the pages of `collect-all-advise.sh --html-odoo` (were there attacks, did one succeed, what is
+  missing to tell), from `/var/lib/collect-all-advise-report/` (`collect-all-advise-HOST-YYYYMMDD-HHMMSS.html`; system parameter
+  `rlq_update_report.logs_folder`). Same viewer, same isolation, **same password**: typed once, it opens the reports of both menus.
+
 ## Setting up
 
 1. Install the module (`odoo-update-module.sh` of rlq-admin-tools, or Apps). It needs `rlq_attack_report`, which holds the RLQ menu.
 2. On the Proxmox host, as root: `pve-security-audit.py --html-odoo --html-odoo-lxc N` (N: number of the LXC container of Odoo), or
    `HTML_ODOO=yes` and `HTML_ODOO_LXC=N` in `/etc/default/pve-security-audit.conf` for every audit. Version 1.64 or later. The program asks to choose the password the first time (`--html-odoo-password` changes it).
+3. Log summary, on the Proxmox host, as root: `collect-all-advise.sh --html-odoo-lxc N` (version 1.45 or later).
 
 ---
 
@@ -43,9 +48,15 @@ connues et le pointage de sécurité de l'hôte Proxmox, de ses conteneurs LXC e
   à l'ouverture du premier rapport, puis gardé en mémoire jusqu'au rechargement ou à la fermeture de l'onglet. Odoo n'a ni le rapport en
   clair ni le mot de passe ; le verdict, le pointage et les nombres de machines sont donc seulement dans le rapport.
 
+- **RLQ > Sommaire des logs** (administrateurs) : les pages de `collect-all-advise.sh --html-odoo` (y a-t-il eu des attaques, l'une a-t-elle
+  réussi, que manque-t-il pour le dire), dans `/var/lib/collect-all-advise-report/` (`collect-all-advise-HOTE-AAAAMMJJ-HHMMSS.html` ; paramètre
+  système `rlq_update_report.logs_folder`). Même visionneuse, même isolation, **même mot de passe** : tapé une fois, il ouvre les rapports des
+  deux menus.
+
 ## Mise en service
 
 1. Installer le module (`odoo-update-module.sh` de rlq-admin-tools, ou Applications). Il demande `rlq_attack_report`, qui porte le menu RLQ.
 2. Sur l'hôte Proxmox, en root : `pve-security-audit.py --html-odoo --html-odoo-lxc N` (N : numéro du conteneur LXC d'Odoo), ou
    `HTML_ODOO=yes` et `HTML_ODOO_LXC=N` dans `/etc/default/pve-security-audit.conf` pour chaque audit. Version 1.64 ou plus récente. Le programme demande de choisir le mot de passe la première fois
    (`--html-odoo-password` le change).
+3. Sommaire des logs, sur l'hôte Proxmox, en root : `collect-all-advise.sh --html-odoo-lxc N` (version 1.45 ou plus récente).

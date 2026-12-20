@@ -20,71 +20,85 @@ msgstr "Mise à jour"
 
 #. module: rlq_update_report
 #: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__report_name
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_log_summary_viewer__report_name
 msgid "Report"
 msgstr "Rapport"
 
 #. module: rlq_update_report
 #: model_terms:ir.ui.view,arch_db:rlq_update_report.view_rlq_update_report_viewer_form
+#: model_terms:ir.ui.view,arch_db:rlq_update_report.view_rlq_log_summary_viewer_form
 msgid "Pick a report..."
 msgstr "Choisir un rapport..."
 
 #. module: rlq_update_report
 #: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__generated
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_log_summary_viewer__generated
 msgid "Generated on"
 msgstr "Généré le"
 
 #. module: rlq_update_report
 #: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__host
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_log_summary_viewer__host
 msgid "Proxmox host"
 msgstr "Hôte Proxmox"
 
 #. module: rlq_update_report
 #: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__verdict
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_log_summary_viewer__verdict
 msgid "Verdict"
 msgstr "Verdict"
 
 #. module: rlq_update_report
 #: model:ir.model.fields.selection,name:rlq_update_report.selection__rlq_update_report_viewer__verdict__ok
+#: model:ir.model.fields.selection,name:rlq_update_report.selection__rlq_log_summary_viewer__verdict__ok
 msgid "Systems up to date"
 msgstr "Systèmes à jour"
 
 #. module: rlq_update_report
 #: model:ir.model.fields.selection,name:rlq_update_report.selection__rlq_update_report_viewer__verdict__update
+#: model:ir.model.fields.selection,name:rlq_update_report.selection__rlq_log_summary_viewer__verdict__update
 msgid "Update recommended"
 msgstr "Mise à jour recommandée"
 
 #. module: rlq_update_report
 #: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__machines
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_log_summary_viewer__machines
 msgid "Machines"
 msgstr "Machines"
 
 #. module: rlq_update_report
 #: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__to_update
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_log_summary_viewer__to_update
 msgid "Machines to update"
 msgstr "Machines à mettre à jour"
 
 #. module: rlq_update_report
 #: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__unreachable
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_log_summary_viewer__unreachable
 msgid "Unreachable machines"
 msgstr "Machines injoignables"
 
 #. module: rlq_update_report
 #: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__score
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_log_summary_viewer__score
 msgid "Security score"
 msgstr "Pointage de sécurité"
 
 #. module: rlq_update_report
 #: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__program_version
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_log_summary_viewer__program_version
 msgid "Program version"
 msgstr "Version du programme"
 
 #. module: rlq_update_report
 #: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__count
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_log_summary_viewer__count
 msgid "Reports kept"
 msgstr "Rapports conservés"
 
 #. module: rlq_update_report
 #: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__folder
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_log_summary_viewer__folder
 msgid "Folder"
 msgstr "Dossier"
 
@@ -95,11 +109,13 @@ msgstr "Visionneuse du rapport de mise à jour"
 
 #. module: rlq_update_report
 #: model_terms:ir.ui.view,arch_db:rlq_update_report.view_rlq_update_report_viewer_form
+#: model_terms:ir.ui.view,arch_db:rlq_update_report.view_rlq_log_summary_viewer_form
 msgid "Save the HTML report"
 msgstr "Sauvegarder le rapport HTML"
 
 #. module: rlq_update_report
 #: model_terms:ir.ui.view,arch_db:rlq_update_report.view_rlq_update_report_viewer_form
+#: model_terms:ir.ui.view,arch_db:rlq_update_report.view_rlq_log_summary_viewer_form
 msgid "Documentation"
 msgstr "Documentation"
 
@@ -129,5 +145,20 @@ msgstr "Aucun rapport pour l'instant dans %(folder)s : lancer %(command)s en roo
 
 #. module: rlq_update_report
 #: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__protected
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_log_summary_viewer__protected
 msgid "Password protected"
 msgstr "Protégé par mot de passe"
+
+#. module: rlq_update_report
+#. odoo-python
+#: code:addons/rlq_update_report/models/rlq_log_summary_viewer.py:0
+#: model:ir.ui.menu,name:rlq_update_report.menu_rlq_log_summary_viewer
+#: model:ir.actions.act_window,name:rlq_update_report.action_rlq_log_summary_viewer
+#: model_terms:ir.ui.view,arch_db:rlq_update_report.view_rlq_log_summary_viewer_form
+msgid "Log summary"
+msgstr "Sommaire des logs"
+
+#. module: rlq_update_report
+#: model:ir.model,name:rlq_update_report.model_rlq_log_summary_viewer
+msgid "Log summary viewer"
+msgstr "Visionneuse du sommaire des logs"
