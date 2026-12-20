@@ -46,6 +46,12 @@ class TestReports(unittest.TestCase):
         self.assertEqual((found[0]["host"], found[0]["abnormal"], found[0]["period"]), ("odoo18", 3, "2026-11-15 -> 2026-12-14"))
         self.assertEqual((found[1]["generated"], found[1]["host"], found[1]["abnormal"]), ("2026-12", "bbb", 0))   # no <meta>: from the name
 
+    def test_protected_report(self):
+        self.write("NetworkAttacks-odoo18-202612.html", META.replace("&quot;abnormal&quot;: 3", "&quot;protected&quot;: true"))
+        self.write_hourly("NetworkAttacks-odoo18-20261214.html")
+        self.assertEqual([(r["protected"], r["abnormal"]) for r in reports.list_reports(self.folder)[0]], [(True, 0)])
+        self.assertFalse(reports.list_reports(self.folder, hourly=True)[0][0]["protected"])
+
     def test_missing_folder(self):
         self.assertEqual(reports.list_reports(os.path.join(self.folder, "absent")), ([], "missing"))
 

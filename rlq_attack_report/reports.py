@@ -30,13 +30,13 @@ def describe(folder, name, hourly=False):
         if not m:
             return None
         info = {"name": name, "generated": f"{m.group(2)}-{m.group(3)}-{m.group(4)} 00:00", "host": m.group(1),
-                "size": 0, "period": "", "abnormal": 0, "days": 0, "version": ""}
+                "size": 0, "period": "", "abnormal": 0, "days": 0, "version": "", "protected": False}
     else:
         m = NAME_RE.match(name or "")
         if not m:
             return None
         info = {"name": name, "generated": f"{m.group(2)}-{m.group(3)}", "host": m.group(1),
-                "size": 0, "period": "", "abnormal": 0, "days": 0, "version": ""}
+                "size": 0, "period": "", "abnormal": 0, "days": 0, "version": "", "protected": False}
     path = os.path.join(folder, name)
     try:
         info["size"] = os.path.getsize(path)
@@ -46,6 +46,7 @@ def describe(folder, name, hourly=False):
         if meta:
             data = json.loads(html.unescape(meta.group(1)))
             info.update({key: data[key] for key in ("period", "abnormal", "days", "version", "host") if key in data})
+            info["protected"] = data.get("protected") is True      # 18.0.1.8.0: encrypted page (attack-daily-report.py 0.26)
             if data.get("generated"):                       # 0.24: the minute of generation, from the page (more precise than the name)
                 info["generated"] = str(data["generated"])[:16].replace("T", " ")
     except (OSError, ValueError):

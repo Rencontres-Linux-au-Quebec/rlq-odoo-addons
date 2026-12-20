@@ -22,7 +22,9 @@
                             <field name="period" readonly="1"/>
                         </group>
                         <group>
-                            <field name="abnormal" readonly="1"/>
+                            <!-- 18.0.1.8.0: the number of abnormal values is inside an encrypted report only. -->
+                            <field name="protected" readonly="1" invisible="not protected"/>
+                            <field name="abnormal" readonly="1" invisible="protected"/>
                             <field name="program_version" readonly="1"/>
                             <field name="count" readonly="1"/>
                             <field name="folder" readonly="1"/>

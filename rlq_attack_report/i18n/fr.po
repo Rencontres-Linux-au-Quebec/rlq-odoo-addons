@@ -89,3 +89,8 @@ msgstr "Documentation"
 #: code:addons/rlq_attack_report/models/rlq_attack_report_viewer.py:0
 msgid "Choose a report first."
 msgstr "Choisir d'abord un rapport."
+
+#. module: rlq_attack_report
+#: model:ir.model.fields,field_description:rlq_attack_report.field_rlq_attack_report_viewer__protected
+msgid "Password protected"
+msgstr "Protégé par mot de passe"

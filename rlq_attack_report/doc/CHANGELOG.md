@@ -2,6 +2,15 @@
 
 ## rlq_attack_report
 
+### 18.0.1.8.0 - Encrypted reports: password asked once
+
+- Reason for the request: the attack reports (daily and hourly) must ask for a password, like the reports of RLQ > Update.
+- Changes: static/src/js/frame_password.js (new, web.assets_backend): keeps the password in memory between two reports. reports.py: key "protected" of the <meta>. Viewer: field protected; abnormal values hidden for an encrypted report. i18n, README, tests.
+- Bugs fixed: none.
+- Safeguards and edge cases: the password is never stored nor sent to the server; only a sandboxed frame of /rlq_attack_report/ gets it; the password of RLQ > Update is kept apart; reports in clear still open as before.
+- Checks performed: tests/test_reports.py outside Odoo: 7 tests OK. Page, frame and frame_password.js tried together in Chromium, with the headers of the controller. Not run in Odoo here: test_attack_report.py not run.
+- Action required from the user: update the module (-u rlq_attack_report), then run attack-daily-report.py --html-odoo-password (0.26 or later) as root in the container of Odoo.
+
 ### 18.0.1.7.0 - Names NetworkAttacks: one file per day (hourly) and per month (daily); last page displayed by default
 
 - Reason for the request: attack-daily-report.py 0.24 writes fewer files: NetworkAttacks-HOST-AAAAMM.html (daily, one per month, root folder) and NetworkAttacks-HOST-AAAAMMJJ.html (hourly, one per day, subfolder hourly). The viewer must read these names. The first page shown must be the last one displayed by the user, else the latest daily report.

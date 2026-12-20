@@ -35,6 +35,14 @@ class TestViewer(TransactionCase):
         self.assertIn("/rlq_attack_report/file/NetworkAttacks-odoo18-202612.html", viewer.frame)
         self.assertIn('sandbox="allow-scripts"', viewer.frame)
 
+    def test_protected_report(self):
+        """18.0.1.8.0: an encrypted report is announced as such."""
+        viewer = self.env["rlq.attack.report.viewer"].create({})
+        self.assertFalse(viewer.protected)
+        with open(os.path.join(self.folder, "NetworkAttacks-odoo18-202611.html"), "w", encoding="utf-8") as f:
+            f.write('<html><head><meta name="rlq-attack-report" content="{&quot;protected&quot;: true}"></head></html>')
+        self.assertTrue(self.env["rlq.attack.report.viewer"].create({"report_name": "NetworkAttacks-odoo18-202611.html"}).protected)
+
     def test_another_report_picked(self):
         viewer = self.env["rlq.attack.report.viewer"].create({"report_name": "NetworkAttacks-odoo18-202611.html"})
         self.assertEqual(viewer.generated, "2026-11")
