@@ -16,6 +16,9 @@ nginx, application), the attacks, the abnormal values in color and the recommend
 - The page is served by `/rlq_attack_report/file/<name>` (administrators only, report names of that folder only) with
   `Content-Security-Policy: sandbox allow-scripts`: the script of the report (choice of columns) runs, but it cannot read the session of
   Odoo nor call it.
+- **Password** (optional): `attack-daily-report.py --html-odoo-password` (0.26 or later), as root in the container of Odoo, encrypts the
+  reports. The password is asked for the first report opened, then kept in memory until the tab is reloaded or closed; it is never sent to
+  the server. HTTPS needed. The number of abnormal values is then in the report only.
 
 ## Setting up
 
@@ -40,6 +43,9 @@ Affiche dans Odoo les rapports HTML d'`attack-daily-report.py --html-odoo` (rlq-
 - La page est servie par `/rlq_attack_report/file/<nom>` (administrateurs seulement, noms de rapports de ce dossier seulement) avec
   `Content-Security-Policy: sandbox allow-scripts` : le script du rapport (choix des colonnes) fonctionne, mais il ne peut ni lire la
   session d'Odoo ni l'appeler.
+- **Mot de passe** (facultatif) : `attack-daily-report.py --html-odoo-password` (0.26 ou plus récent), en root dans le conteneur d'Odoo,
+  chiffre les rapports. Le mot de passe est demandé au premier rapport ouvert, puis gardé en mémoire jusqu'au rechargement ou à la fermeture
+  de l'onglet ; il n'est jamais envoyé au serveur. HTTPS requis. Le nombre de valeurs anormales est alors seulement dans le rapport.
 
 ## Mise en service
 

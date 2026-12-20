@@ -84,6 +84,7 @@ class RlqAttackReportViewer(models.TransientModel):
     host = fields.Char(string="Server", compute="_compute_report")
     period = fields.Char(string="Period", compute="_compute_report")
     abnormal = fields.Integer(string="Abnormal values", compute="_compute_report")
+    protected = fields.Boolean(string="Password protected", compute="_compute_report")      # 18.0.1.8.0
     program_version = fields.Char(string="Program version", compute="_compute_report")
     count = fields.Integer(string="Reports kept", compute="_compute_report")
     folder = fields.Char(string="Folder", compute="_compute_report")
@@ -119,6 +120,7 @@ class RlqAttackReportViewer(models.TransientModel):
             viewer.host = info.get("host", "")
             viewer.period = info.get("period", "")
             viewer.abnormal = info.get("abnormal", 0)
+            viewer.protected = info.get("protected", False)
             viewer.program_version = info.get("version", "")
             viewer.count = len(reports)
             viewer.folder = folder_of(folder, hourly)
