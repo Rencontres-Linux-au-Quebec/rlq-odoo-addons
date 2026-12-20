@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_rlq_update_report_viewer_system,rlq update report viewer system,model_rlq_update_report_viewer,base.group_system,1,1,1,1

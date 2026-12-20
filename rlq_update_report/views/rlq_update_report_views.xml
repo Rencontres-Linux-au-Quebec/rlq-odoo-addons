@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Services-Conseils Linux Inc. (info@rencontres-linux.quebec) -->
+<!-- Copyright (C) 2026 Rencontres Linux au Quebec contributors -->
+<!-- Licence: GNU Affero General Public License v3 or later (https://www.gnu.org/licenses/agpl-3.0.html) -->
+<odoo>
+    <!-- Viewer: pick a report file in the list, the page is shown below (latest report by default). -->
+    <record id="view_rlq_update_report_viewer_form" model="ir.ui.view">
+        <field name="name">rlq.update.report.viewer.form</field>
+        <field name="model">rlq.update.report.viewer</field>
+        <field name="arch" type="xml">
+            <form string="Update" create="0" delete="0">
+                <header>
+                    <button name="action_download_report" type="object" string="Save the HTML report" class="btn-primary"/>
+                    <button name="action_open_documentation" type="object" string="Documentation" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="report_name" placeholder="Pick a report..."/>
+                            <field name="verdict" readonly="1" widget="badge" decoration-success="verdict == 'ok'" decoration-danger="verdict == 'update'"/>
+                            <field name="generated" readonly="1"/>
+                            <field name="host" readonly="1"/>
+                            <field name="score" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="machines" readonly="1"/>
+                            <field name="to_update" readonly="1"/>
+                            <field name="unreachable" readonly="1"/>
+                            <field name="program_version" readonly="1"/>
+                            <field name="count" readonly="1"/>
+                            <field name="folder" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="frame" readonly="1" nolabel="1" widget="html"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rlq_update_report_viewer" model="ir.actions.act_window">
+        <field name="name">Update</field>
+        <field name="res_model">rlq.update.report.viewer</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- In the top menu RLQ of rlq_attack_report, right of Sécurité. -->
+    <menuitem id="menu_rlq_update_report_viewer"
+              name="Update"
+              parent="rlq_attack_report.menu_rlq_root"
+              action="action_rlq_update_report_viewer"
+              groups="base.group_system"
+              sequence="20"/>
+</odoo>

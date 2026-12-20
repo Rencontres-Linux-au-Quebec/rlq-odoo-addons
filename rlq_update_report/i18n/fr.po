@@ -1,0 +1,128 @@
+# Translation of Odoo Server.
+# French translation of rlq_update_report.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: rlq_update_report
+#: model:ir.ui.menu,name:rlq_update_report.menu_rlq_update_report_viewer
+#: model:ir.actions.act_window,name:rlq_update_report.action_rlq_update_report_viewer
+#: model_terms:ir.ui.view,arch_db:rlq_update_report.view_rlq_update_report_viewer_form
+msgid "Update"
+msgstr "Mise à jour"
+
+#. module: rlq_update_report
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__report_name
+msgid "Report"
+msgstr "Rapport"
+
+#. module: rlq_update_report
+#: model_terms:ir.ui.view,arch_db:rlq_update_report.view_rlq_update_report_viewer_form
+msgid "Pick a report..."
+msgstr "Choisir un rapport..."
+
+#. module: rlq_update_report
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__generated
+msgid "Generated on"
+msgstr "Généré le"
+
+#. module: rlq_update_report
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__host
+msgid "Proxmox host"
+msgstr "Hôte Proxmox"
+
+#. module: rlq_update_report
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__verdict
+msgid "Verdict"
+msgstr "Verdict"
+
+#. module: rlq_update_report
+#: model:ir.model.fields.selection,name:rlq_update_report.selection__rlq_update_report_viewer__verdict__ok
+msgid "Systems up to date"
+msgstr "Systèmes à jour"
+
+#. module: rlq_update_report
+#: model:ir.model.fields.selection,name:rlq_update_report.selection__rlq_update_report_viewer__verdict__update
+msgid "Update recommended"
+msgstr "Mise à jour recommandée"
+
+#. module: rlq_update_report
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__machines
+msgid "Machines"
+msgstr "Machines"
+
+#. module: rlq_update_report
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__to_update
+msgid "Machines to update"
+msgstr "Machines à mettre à jour"
+
+#. module: rlq_update_report
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__unreachable
+msgid "Unreachable machines"
+msgstr "Machines injoignables"
+
+#. module: rlq_update_report
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__score
+msgid "Security score"
+msgstr "Pointage de sécurité"
+
+#. module: rlq_update_report
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__program_version
+msgid "Program version"
+msgstr "Version du programme"
+
+#. module: rlq_update_report
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__count
+msgid "Reports kept"
+msgstr "Rapports conservés"
+
+#. module: rlq_update_report
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__folder
+msgid "Folder"
+msgstr "Dossier"
+
+#. module: rlq_update_report
+#: model:ir.model,name:rlq_update_report.model_rlq_update_report_viewer
+msgid "Update report viewer"
+msgstr "Visionneuse du rapport de mise à jour"
+
+#. module: rlq_update_report
+#: model_terms:ir.ui.view,arch_db:rlq_update_report.view_rlq_update_report_viewer_form
+msgid "Save the HTML report"
+msgstr "Sauvegarder le rapport HTML"
+
+#. module: rlq_update_report
+#: model_terms:ir.ui.view,arch_db:rlq_update_report.view_rlq_update_report_viewer_form
+msgid "Documentation"
+msgstr "Documentation"
+
+#. module: rlq_update_report
+#. odoo-python
+#: code:addons/rlq_update_report/models/rlq_update_report_viewer.py:0
+msgid "Choose a report first."
+msgstr "Choisir d'abord un rapport."
+
+#. module: rlq_update_report
+#. odoo-python
+#: code:addons/rlq_update_report/models/rlq_update_report_viewer.py:0
+msgid "Update report"
+msgstr "Rapport de mise à jour"
+
+#. module: rlq_update_report
+#. odoo-python
+#: code:addons/rlq_update_report/models/rlq_update_report_viewer.py:0
+msgid "Odoo cannot read %(folder)s: run %(command)s again as root on the Proxmox host, it gives the folder to the group of Odoo (or set ODOO_HTML_GROUP)."
+msgstr "Odoo ne peut pas lire %(folder)s : relancer %(command)s en root sur l'hôte Proxmox, il donne le dossier au groupe d'Odoo (ou régler ODOO_HTML_GROUP)."
+
+#. module: rlq_update_report
+#. odoo-python
+#: code:addons/rlq_update_report/models/rlq_update_report_viewer.py:0
+msgid "No report yet in %(folder)s: run %(command)s as root on the Proxmox host (N: number of the LXC container of this Odoo)."
+msgstr "Aucun rapport pour l'instant dans %(folder)s : lancer %(command)s en root sur l'hôte Proxmox (N : numéro du conteneur LXC de cet Odoo)."
