@@ -13,7 +13,7 @@ FOLDER_PARAMETER = "rlq_update_report.folder"
 FOLDER_DEFAULT = "/var/lib/pve-security-audit-report"
 NAME_RE = re.compile(r"^pve-security-audit-([A-Za-z0-9][A-Za-z0-9-]{0,62})-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})\.html$")
 META_RE = re.compile(r'<meta name="rlq-update-report" content="([^"]*)"')
-META_TYPES = {"host": str, "machines": int, "score": int, "to_update": int, "unreachable": int, "verdict": str, "version": str}
+META_TYPES = {"host": str, "machines": int, "protected": bool, "score": int, "to_update": int, "unreachable": int, "verdict": str, "version": str}
 HEAD_BYTES = 4096          # the <meta> is in the first kilobytes of the page
 MAX_BYTES = 20 * 1024 * 1024
 
@@ -24,7 +24,7 @@ def describe(folder, name):
     if not m:
         return None
     info = {"name": name, "generated": "%s-%s-%s %s:%s" % m.groups()[1:6], "stamp": "".join(m.groups()[1:]), "host": m.group(1),
-            "verdict": "", "machines": 0, "to_update": 0, "unreachable": 0, "score": None, "version": ""}
+            "verdict": "", "machines": 0, "protected": False, "to_update": 0, "unreachable": 0, "score": None, "version": ""}
     try:
         with open(os.path.join(folder, name), "rb") as f:
             meta = META_RE.search(f.read(HEAD_BYTES).decode("utf-8", errors="replace"))

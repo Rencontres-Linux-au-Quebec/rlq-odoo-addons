@@ -40,6 +40,11 @@ class TestReports(unittest.TestCase):
         self.assertEqual((found[0]["machines"], found[0]["to_update"], found[0]["score"]), (4, 2, 88))
         self.assertEqual((found[1]["host"], found[1]["verdict"], found[1]["score"]), ("pve-2", "", None))     # no <meta>: from the name
 
+    def test_protected_report(self):
+        self.write(LATEST, '<meta name="rlq-update-report" content="{&quot;protected&quot;: true}">')
+        self.write(OLDER)
+        self.assertEqual([r["protected"] for r in reports.list_reports(self.folder)[0]], [True, False])
+
     def test_damaged_meta_ignored(self):
         for content in ("{", "[1]", "{&quot;verdict&quot;: &quot;x&quot;, &quot;score&quot;: &quot;&lt;b&gt;&quot;}"):
             self.write(LATEST, '<meta name="rlq-update-report" content="%s">' % content)

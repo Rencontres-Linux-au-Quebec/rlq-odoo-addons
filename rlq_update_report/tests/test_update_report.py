@@ -12,6 +12,7 @@ from odoo.tests.common import HttpCase, TransactionCase, new_test_user, tagged
 
 PAGE = ('<!DOCTYPE html><html><head><meta name="rlq-update-report" content="{&quot;score&quot;: 88, &quot;to_update&quot;: 2, '
         '&quot;verdict&quot;: &quot;update&quot;}"></head><body><h1>Updates</h1></body></html>')
+PROTECTED = '<html><head><meta name="rlq-update-report" content="{&quot;protected&quot;: true}"></head><body>x</body></html>'
 LATEST, OLDER = "pve-security-audit-pve-20261220-063700.html", "pve-security-audit-pve-20261219-063700.html"
 
 
@@ -37,6 +38,14 @@ class TestViewer(TransactionCase):
         self.assertIn('sandbox="allow-popups', viewer.frame)
         self.assertNotIn("allow-scripts", viewer.frame)
         self.assertTrue(viewer.action_download_report()["url"].endswith(LATEST + "?download=1"))
+
+    def test_scripts_for_an_encrypted_report_only(self):
+        with open(os.path.join(self.folder, LATEST), "w", encoding="utf-8") as f:
+            f.write(PROTECTED)
+        viewer = self.env["rlq.update.report.viewer"].create({})
+        self.assertTrue(viewer.protected)
+        self.assertFalse(viewer.verdict)
+        self.assertIn('allow-popups-to-escape-sandbox allow-scripts"', viewer.frame)
 
     def test_another_report_picked(self):
         self.assertEqual(self.env["rlq.update.report.viewer"].create({"report_name": OLDER}).generated, "2026-12-19 06:37")
@@ -67,5 +76,11 @@ class TestPage(HttpCase):
         response = self.url_open("/rlq_update_report/file/" + LATEST)
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.headers.get("Content-Security-Policy", "").startswith("sandbox allow-popups"))
+        self.assertNotIn("allow-scripts", response.headers["Content-Security-Policy"])
+        with open(os.path.join(folder, OLDER), "w", encoding="utf-8") as f:
+            f.write(PROTECTED)
+        policy = self.url_open("/rlq_update_report/file/" + OLDER).headers["Content-Security-Policy"]
+        self.assertIn("allow-scripts", policy)
+        self.assertNotIn("allow-same-origin", policy)
         self.assertIn("<h1>Updates</h1>", response.text)
         self.assertEqual(self.url_open("/rlq_update_report/file/..%2F..%2Fetc%2Fpasswd").status_code, 404)

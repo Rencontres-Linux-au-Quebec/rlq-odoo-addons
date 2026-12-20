@@ -126,3 +126,8 @@ msgstr "Odoo ne peut pas lire %(folder)s : relancer %(command)s en root sur l'h�
 #: code:addons/rlq_update_report/models/rlq_update_report_viewer.py:0
 msgid "No report yet in %(folder)s: run %(command)s as root on the Proxmox host (N: number of the LXC container of this Odoo)."
 msgstr "Aucun rapport pour l'instant dans %(folder)s : lancer %(command)s en root sur l'hôte Proxmox (N : numéro du conteneur LXC de cet Odoo)."
+
+#. module: rlq_update_report
+#: model:ir.model.fields,field_description:rlq_update_report.field_rlq_update_report_viewer__protected
+msgid "Password protected"
+msgstr "Protégé par mot de passe"

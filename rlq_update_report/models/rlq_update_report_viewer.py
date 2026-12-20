@@ -32,6 +32,7 @@ class RlqUpdateReportViewer(models.TransientModel):
     report_name = fields.Selection(selection="_report_selection", string="Report", default=_default_report)
     generated = fields.Char(string="Generated on", compute="_compute_report")
     host = fields.Char(string="Proxmox host", compute="_compute_report")
+    protected = fields.Boolean(string="Password protected", compute="_compute_report")
     verdict = fields.Selection([("ok", "Systems up to date"), ("update", "Update recommended")], compute="_compute_report")
     machines = fields.Integer(string="Machines", compute="_compute_report")
     to_update = fields.Integer(string="Machines to update", compute="_compute_report")
@@ -51,6 +52,7 @@ class RlqUpdateReportViewer(models.TransientModel):
             info = by_name.get(viewer.report_name) or {}
             viewer.generated = info.get("generated", "")
             viewer.host = info.get("host", "")
+            viewer.protected = info.get("protected", False)
             viewer.verdict = info.get("verdict") or False
             viewer.machines = info.get("machines", 0)
             viewer.to_update = info.get("to_update", 0)
@@ -60,9 +62,9 @@ class RlqUpdateReportViewer(models.TransientModel):
             viewer.count = len(reports)
             viewer.folder = folder
             if info:
-                viewer.frame = Markup('<iframe src="%s" title="%s" sandbox="allow-popups allow-popups-to-escape-sandbox" '
+                viewer.frame = Markup('<iframe src="%s" title="%s" sandbox="allow-popups allow-popups-to-escape-sandbox%s" '
                                       'style="width:100%%;height:80vh;border:1px solid #ccc;border-radius:4px"></iframe>') % (
-                                          viewer._report_url(), _("Update report"))
+                                          viewer._report_url(), _("Update report"), " allow-scripts" if viewer.protected else "")
             elif problem == "unreadable":
                 viewer.frame = Markup("<p>%s</p>") % _(
                     "Odoo cannot read %(folder)s: run %(command)s again as root on the Proxmox host, it gives the folder to the group of Odoo "
