@@ -1,0 +1,102 @@
+# Translation of Odoo Server.
+# French translation of rlq_survey_menu.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys
+msgid "Surveys"
+msgstr "Sondages"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_manuel
+msgid "Sélection manuelle des sondages"
+msgstr "Sélection manuelle des sondages"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_actions_suivi
+msgid "Actions de suivi (amélioration continue)"
+msgstr "Actions de suivi (amélioration continue)"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_answer_edit
+msgid "Edit answers"
+msgstr "Modifier des réponses"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_answer_change
+msgid "Manual changes of answers"
+msgstr "Modifications manuelles des réponses"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_registration_desk
+msgid "RLQ registration desk"
+msgstr "Bureau d'inscription RLQ"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_volunteer_coordinator
+msgid "Volunteer management"
+msgstr "Gestion des bénévoles"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_volunteer_expertise
+msgid "Volunteer expertise"
+msgstr "Expertises des bénévoles"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_audience_topics
+msgid "Topics of interest of the audience"
+msgstr "Sujets d'intérêt de l'audience"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_audience_topics_visitors
+msgid "Topics of interest of the visitors"
+msgstr "Sujets d'intérêt des visiteurs"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_acces
+msgid "Historique et fichiers déjà générés"
+msgstr "Historique et fichiers déjà générés"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_groupes_verification
+msgid "Vérifier les groupes et étiquettes"
+msgstr "Vérifier les groupes et étiquettes"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_registration_email
+msgid "Invalid e-mails (registrations)"
+msgstr "Courriels invalides (inscriptions)"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_survey_pending
+msgid "Surveys not completed (registrations)"
+msgstr "Sondages non complétés (inscriptions)"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_synchro_sondages
+msgid "Synchronisation périodique (sondages)"
+msgstr "Synchronisation périodique (sondages)"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_synchro_evenements
+msgid "Synchronisation périodique (événements)"
+msgstr "Synchronisation périodique (événements)"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_synchro_sommaire
+msgid "Synchronisation : sommaire"
+msgstr "Synchronisation : sommaire"
+
+#. module: rlq_survey_menu
+#: model:ir.ui.menu,name:rlq_survey_menu.menu_rlq_surveys_guide
+msgid "Guide d'utilisation"
+msgstr "Guide d'utilisation"

@@ -2,6 +2,15 @@
 
 ## rlq_attack_report
 
+### 18.0.1.9.0 - Top menu RLQ: the first allowed page for the users who are not administrators of the system
+
+- Reason for the request: the menu RLQ must be visible to the administrators of the surveys (module rlq_survey_menu).
+- Changes: views/rlq_attack_report_views.xml: server action action_rlq_home, now the action of menu_rlq_root: an administrator of the system still gets the latest hourly attack report; any other user gets the first sub-menu of RLQ that he may open. tests/test_attack_report.py.
+- Bugs fixed: none.
+- Safeguards and edge cases: the sub-menu Sécurité and its pages stay for the administrators of the system only (menus, models and pages unchanged); a user without any sub-menu gets no action instead of an error.
+- Checks performed: XML parsed, ruff. Not run in Odoo here: test_attack_report.py not run.
+- Action required from the user: update the module (-u rlq_attack_report).
+
 ### 18.0.1.8.0 - Encrypted reports: password asked once
 
 - Reason for the request: the attack reports (daily and hourly) must ask for a password, like the reports of RLQ > Update.
