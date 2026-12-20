@@ -27,7 +27,7 @@ Attack report
     "website": "https://rencontres-linux.quebec",
     "license": "AGPL-3",
     "category": "Administration",
-    "version": "18.0.1.8.0",
+    "version": "18.0.1.9.0",
     "depends": ["base", "web", "html_editor"],
     "data": [
         "security/ir.model.access.csv",

@@ -78,8 +78,26 @@
               groups="base.group_system"
               sequence="20"/>
 
-    <!-- 18.0.1.4.0: clicking the top menu RLQ opens the hourly report by default (latest page of the folder hourly). -->
+    <!-- 18.0.1.4.0: clicking the top menu RLQ opens the hourly report by default (latest page of the folder hourly).
+         18.0.1.9.0: only for the administrators of the system. Other users who see RLQ (for example the administrators of the surveys,
+         module rlq_survey_menu) get the first sub-menu they may open, instead of an access error. -->
+    <record id="action_rlq_home" model="ir.actions.server">
+        <field name="name">RLQ</field>
+        <field name="model_id" ref="base.model_ir_ui_menu"/>
+        <field name="state">code</field>
+        <field name="code">if env.user.has_group("base.group_system"):
+    action = env.ref("rlq_attack_report.action_rlq_attack_report_viewer_hourly").read()[0]
+else:
+    menu, target = env.ref("rlq_attack_report.menu_rlq_root"), False
+    while not target:
+        menu = env["ir.ui.menu"].search([("parent_id", "=", menu.id)], limit=1)
+        if not menu:
+            break
+        target = menu.action
+    action = target.read()[0] if target else False</field>
+    </record>
+
     <record id="menu_rlq_root" model="ir.ui.menu">
-        <field name="action" ref="action_rlq_attack_report_viewer_hourly"/>
+        <field name="action" ref="action_rlq_home"/>
     </record>
 </odoo>

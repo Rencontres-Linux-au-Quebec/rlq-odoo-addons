@@ -43,6 +43,14 @@ class TestViewer(TransactionCase):
             f.write('<html><head><meta name="rlq-attack-report" content="{&quot;protected&quot;: true}"></head></html>')
         self.assertTrue(self.env["rlq.attack.report.viewer"].create({"report_name": "NetworkAttacks-odoo18-202611.html"}).protected)
 
+    def test_home_of_the_menu_rlq(self):
+        """18.0.1.9.0: an administrator of the system opens the hourly report; another user, the first sub-menu he may open."""
+        home = self.env.ref("rlq_attack_report.action_rlq_home")
+        self.assertEqual(self.env.ref("rlq_attack_report.menu_rlq_root").action, home)
+        self.assertEqual(home.run()["res_model"], "rlq.attack.report.viewer")
+        user = self.env["res.users"].create({"name": "RLQ home", "login": "rlq-home", "groups_id": [(6, 0, [self.env.ref("base.group_user").id])]})
+        self.assertFalse(home.with_user(user).run())
+
     def test_another_report_picked(self):
         viewer = self.env["rlq.attack.report.viewer"].create({"report_name": "NetworkAttacks-odoo18-202611.html"})
         self.assertEqual(viewer.generated, "2026-11")

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Services-Conseils Linux Inc. (info@rencontres-linux.quebec) -->
+<!-- Copyright (C) 2026 Rencontres Linux au Quebec contributors -->
+<!-- Licence: GNU Affero General Public License v3 or later (https://www.gnu.org/licenses/agpl-3.0.html) -->
+<odoo>
+    <!-- The top menu RLQ (rlq_attack_report) is also shown to the administrators of the surveys. Its other sub-menus keep the group
+         base.group_system: an administrator of the surveys sees RLQ > Surveys only, and RLQ opens its first entry (action_rlq_home). -->
+    <record id="rlq_attack_report.menu_rlq_root" model="ir.ui.menu">
+        <field name="groups_id" eval="[(4, ref('survey.group_survey_manager'))]"/>
+    </record>
+
+    <menuitem id="menu_rlq_surveys"
+              name="Surveys"
+              parent="rlq_attack_report.menu_rlq_root"
+              groups="survey.group_survey_manager,base.group_system"
+              sequence="5"/>
+
+    <!-- The same entries and the same groups as Surveys > Rapports RLQ (rlq_survey_report): nothing more is opened to anybody. -->
+    <menuitem id="menu_rlq_surveys_manuel"
+              name="Sélection manuelle des sondages"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_survey_report_wizard"
+              groups="survey.group_survey_user"
+              sequence="10"/>
+    <menuitem id="menu_rlq_surveys_actions_suivi"
+              name="Actions de suivi (amélioration continue)"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_actions_suivi"
+              groups="survey.group_survey_user"
+              sequence="70"/>
+    <menuitem id="menu_rlq_surveys_answer_edit"
+              name="Edit answers"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_survey_answer_edit_participations"
+              groups="survey.group_survey_manager"
+              sequence="75"/>
+    <menuitem id="menu_rlq_surveys_answer_change"
+              name="Manual changes of answers"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_survey_answer_change"
+              groups="survey.group_survey_user"
+              sequence="76"/>
+    <menuitem id="menu_rlq_surveys_registration_desk"
+              name="RLQ registration desk"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_registration_desk"
+              groups="event.group_event_user"
+              sequence="76"/>
+    <menuitem id="menu_rlq_surveys_volunteer_coordinator"
+              name="Volunteer management"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_volunteer_coordinator"
+              groups="event.group_event_user"
+              sequence="77"/>
+    <menuitem id="menu_rlq_surveys_volunteer_expertise"
+              name="Volunteer expertise"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_volunteer_expertise"
+              groups="event.group_event_user"
+              sequence="78"/>
+    <menuitem id="menu_rlq_surveys_audience_topics"
+              name="Topics of interest of the audience"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_audience_topics"
+              groups="event.group_event_user"
+              sequence="79"/>
+    <menuitem id="menu_rlq_surveys_audience_topics_visitors"
+              name="Topics of interest of the visitors"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_audience_topics_visitors"
+              groups="event.group_event_user"
+              sequence="79"/>
+    <menuitem id="menu_rlq_surveys_acces"
+              name="Historique et fichiers déjà générés"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_survey_report_acces"
+              groups="survey.group_survey_user"
+              sequence="80"/>
+    <menuitem id="menu_rlq_surveys_groupes_verification"
+              name="Vérifier les groupes et étiquettes"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_groupes_verification"
+              groups="survey.group_survey_manager"
+              sequence="90"/>
+    <menuitem id="menu_rlq_surveys_registration_email"
+              name="Invalid e-mails (registrations)"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_registration_email"
+              groups="event.group_event_user"
+              sequence="92"/>
+    <menuitem id="menu_rlq_surveys_survey_pending"
+              name="Surveys not completed (registrations)"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_survey_pending"
+              groups="event.group_event_user"
+              sequence="93"/>
+    <menuitem id="menu_rlq_surveys_synchro_sondages"
+              name="Synchronisation périodique (sondages)"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_synchro_sondages"
+              groups="survey.group_survey_manager"
+              sequence="95"/>
+    <menuitem id="menu_rlq_surveys_synchro_evenements"
+              name="Synchronisation périodique (événements)"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_synchro_evenements"
+              groups="survey.group_survey_manager"
+              sequence="96"/>
+    <menuitem id="menu_rlq_surveys_synchro_sommaire"
+              name="Synchronisation : sommaire"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_synchro_sommaire"
+              groups="survey.group_survey_manager"
+              sequence="97"/>
+    <menuitem id="menu_rlq_surveys_guide"
+              name="Guide d&apos;utilisation"
+              parent="menu_rlq_surveys"
+              action="rlq_survey_report.action_rlq_guide_utilisation"
+              groups="survey.group_survey_user"
+              sequence="99"/>
+</odoo>
