@@ -1,5 +1,44 @@
-# Changelog — rlq_survey_report
+# Changelog - rlq_survey_report
 
+## 18.0.1.148.0
+
+**Short title:** memory diagnostics in the log and a clear message when a report runs out of memory.
+
+**Reason for the request:** a report on too many surveys (all the surveys of 2026) stopped with a `MemoryError` in
+`_journaliser_acces`. The log did not say which limit was reached nor how much memory the worker was using, so the
+cause could not be confirmed. Diagnosis from the logs of 2026-12-31: the machine has 24 GiB available, the error comes
+from the per-worker limit `limit_memory_hard` (about 1.88 GiB of virtual memory), which Odoo enforces itself.
+
+**Changes:**
+
+- `models/rlq_survey_report_wizard.py`:
+  - new function `_memoire_processus()`: reads `VmSize`, `VmRSS` and `VmPeak` of the current process in `/proc/self/status`
+    (in MB). Returns an empty dictionary when `/proc` is not available.
+  - new method `_journaliser_memoire(etape)`: writes one line `rlq_memoire etape=... sondages=... vms_mo=... rss_mo=...
+    pic_vms_mo=... limite_hard_mo=...` to the server log. Never raises.
+  - `_compute_report()`: memory measured at the start, before the synthesis and participants, and before the save.
+  - `action_generate()`: new `except MemoryError` branch (before the generic `except Exception`) which logs
+    `echec_memoire` and raises a clear message in French and English instead of the generic message.
+  - import `odoo.tools.config` as `odoo_config` to read `limit_memory_hard`.
+- `release.py`, `__manifest__.py`: version 18.0.1.148.0.
+
+**Bugs fixed:** a `MemoryError` was reported as "La génération du rapport a échoué" with no memory figure. Symptom:
+the user could not tell whether the limit was the machine, the worker or the size of the selection. Diagnosis: the
+traceback shows the error inside the journal insert, far from the cause. Fix: the log now shows the memory of the
+worker at each step and the active limit, so the step where the limit is crossed is visible.
+
+**Safeguards and edge cases:**
+
+- `_journaliser_memoire()` catches every exception, including `MemoryError`: the diagnostic can never block a report.
+- When `/proc` is not readable (other system), the values are empty and the log line still shows the limit and the count.
+- The message of `echec_memoire` is bilingual (French and English), as required for visible messages.
+- No change to the generated report, to the journal of access, or to the selection logic.
+
+**Checks performed:** `py_compile` on the wizard. No Odoo instance here: the log lines were not observed in a running
+worker.
+
+**Action required from the user:** `-u rlq_survey_report` then restart the service. Next time a report runs out of
+memory, search the log for `rlq_memoire` to see the step and the memory values.
 ## 18.0.1.147.0
 
 **Short title:** stricter access checks: groups given automatically, cancellation link, files of the history, answers page.
