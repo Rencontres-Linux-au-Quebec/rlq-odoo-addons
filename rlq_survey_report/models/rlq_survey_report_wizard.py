@@ -59,10 +59,28 @@ from datetime import date as date_cls, datetime
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.tools import config as odoo_config
 
 from markupsafe import Markup
 
 _logger = logging.getLogger(__name__)
+
+
+def _memoire_processus():
+    """Mémoire en Mo du processus Odoo courant, lue dans /proc : VmSize (virtuelle, celle qu'Odoo
+    compare à limit_memory_hard), VmRSS (résidente) et VmPeak (pic virtuel).
+    Dictionnaire vide si /proc n'est pas disponible. / Memory in MB of the current Odoo process, read from /proc.
+    """
+    valeurs = {}
+    try:
+        with open("/proc/self/status", encoding="utf-8") as fichier:
+            for ligne in fichier:
+                cle, sep, reste = ligne.partition(":")
+                if sep and cle in ("VmSize", "VmRSS", "VmPeak"):
+                    valeurs[cle] = int(reste.split()[0]) // 1024
+    except (OSError, ValueError, IndexError):
+        return {}
+    return valeurs
 
 # Bibliothèques Python optionnelles, chacune nécessaire seulement à une
 # fonctionnalité précise (jamais au fonctionnement de base du module -
@@ -1589,6 +1607,17 @@ class RlqSurveyReportWizard(models.TransientModel):
             diagnostics = self._compute_report()
         except UserError:
             raise
+        except MemoryError:
+            self._journaliser_memoire("echec_memoire")
+            _logger.error("Mémoire insuffisante pour la génération : %s sondage(s)", len(self.survey_ids))
+            raise UserError(
+                _(
+                    "Mémoire insuffisante pour %(n)s sondage(s). Réduisez la sélection ou traitez "
+                    "les rapports par lots. Le détail est dans le journal serveur (rlq_memoire).\n"
+                    "Not enough memory for %(n)s survey(s). Reduce the selection or process the "
+                    "reports in batches. Details are in the server log (rlq_memoire)."
+                ) % {"n": len(self.survey_ids)}
+            )
         except Exception as exc:  # noqa: BLE001 - on veut un message clair, pas une trace brute
             _logger.exception("Échec de la génération du rapport")
             raise UserError(
@@ -1892,6 +1921,7 @@ class RlqSurveyReportWizard(models.TransientModel):
     def _compute_report(self):
         self.ensure_one()
         chrono = [("début", time.perf_counter())]            # v1.125.0 : durée de chaque étape, écrite dans le journal
+        self._journaliser_memoire("début")                   # v1.148.0 : mémoire du worker au départ
         self.env.cr.cache.pop(CLE_CACHE_NOMS, None)
         self.duree_generation = False
 
@@ -2993,6 +3023,7 @@ class RlqSurveyReportWizard(models.TransientModel):
 </div>
 """
         chrono.append(("synthèse et participants", time.perf_counter()))
+        self._journaliser_memoire("synthèse et participants")
         if self.anonymiser:
             html = self._anonymiser_html(html, participants_tries)
         chrono.append(("anonymisation", time.perf_counter()))
@@ -3017,6 +3048,7 @@ class RlqSurveyReportWizard(models.TransientModel):
             self._journaliser_acces(
                 "ecran", attachment_ecran.name if attachment_ecran else None, attachment_ecran, contenu_b64=contenu_ecran,
             )
+        self._journaliser_memoire("avant enregistrement")
         chrono.append(("enregistrement", time.perf_counter()))
         self.duree_generation = "%.1f s (%s) - %d sondage(s), %d réponse(s), %d participant(s), %.1f Mo" % (
             chrono[-1][1] - chrono[0][1], rb.texte_chrono(chrono), nb_total_a_traiter, nb_reponses_trouvees,
@@ -3091,6 +3123,22 @@ class RlqSurveyReportWizard(models.TransientModel):
         for nom in noms_presentateurs:
             html = html.replace(rb.jeton_presentateur(nom), rb.echapper(nom))
         return html
+
+    def _journaliser_memoire(self, etape):
+        """Écrit une ligne de diagnostic mémoire dans le journal serveur : étape, nombre de sondages,
+        mémoire du worker et limite limit_memory_hard active. Ne lève jamais d'erreur.
+        / Writes one memory diagnostic line to the server log. Never raises.
+        """
+        try:
+            memoire = _memoire_processus()
+            limite_mo = int(odoo_config.get("limit_memory_hard") or 0) // (1024 * 1024)
+            _logger.info(
+                "rlq_memoire etape=%s sondages=%s vms_mo=%s rss_mo=%s pic_vms_mo=%s limite_hard_mo=%s",
+                etape, len(self.survey_ids), memoire.get("VmSize"), memoire.get("VmRSS"),
+                memoire.get("VmPeak"), limite_mo,
+            )
+        except Exception:  # noqa: BLE001 - le diagnostic ne doit jamais bloquer le rapport
+            _logger.exception("Impossible de journaliser la mémoire du worker")
 
     def _journaliser_acces(self, action, nom_fichier=None, attachment=None, contenu_b64=None):
         """Ajoute une entrée à l'historique d'accès (rlq.survey.report.acces)
